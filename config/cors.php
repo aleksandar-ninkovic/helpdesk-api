@@ -19,7 +19,7 @@ return [
 
     'allowed_methods' => ['*'],
 
-    'allowed_origins' => explode(',', env('CORS_ALLOWED_ORIGINS', 'https://laravel12.test:5173')),
+    'allowed_origins' => explode(',', env('CORS_ALLOWED_ORIGINS', 'https://laravel12.test')),
 
     'allowed_origins_patterns' => [],
 
