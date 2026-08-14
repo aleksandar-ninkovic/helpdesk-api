@@ -75,21 +75,6 @@ services:
     networks:
       - laravel12
 
-  frontend:
-    image: node:22-alpine
-    container_name: laravel12-frontend
-    restart: unless-stopped
-    working_dir: /app
-    command: sh -c "npm install && npm run dev"
-    volumes:
-      - ../laravel12-frontend:/app
-      - laravel12-frontend-node-modules:/app/node_modules
-      - ./docker/nginx/certs:/certs:ro
-    ports:
-      - "5173:5173"
-    networks:
-      - laravel12
-
 networks:
   laravel12:
     driver: bridge
@@ -98,4 +83,3 @@ volumes:
   mariadb-data:
   redis-data:
   rabbitmq-data:
-  laravel12-frontend-node-modules:
