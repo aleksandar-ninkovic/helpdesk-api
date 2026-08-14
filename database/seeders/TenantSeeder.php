@@ -2,6 +2,12 @@
 
 namespace Database\Seeders;
 
+use App\Enums\ConversationStatus;
+use App\Enums\UserRole;
+use App\Models\Contact;
+use App\Models\Conversation;
+use App\Models\Inbox;
+use App\Models\Message;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Tenancy\TenantContext;
@@ -24,14 +30,100 @@ class TenantSeeder extends Seeder
             // request — so the context has to be set explicitly, exactly as a
             // queued job would have to.
             app(TenantContext::class)->runFor($tenant, function () use ($tenant) {
-                User::firstOrCreate(
-                    ['email' => "owner@{$tenant->slug}.test"],
-                    [
-                        'name' => "{$tenant->name} Owner",
-                        'password' => Hash::make('password'),
-                    ]
-                );
+                $this->seedTenant($tenant);
             });
         }
+    }
+
+    private function seedTenant(Tenant $tenant): void
+    {
+        $owner = User::firstOrCreate(
+            ['email' => "owner@{$tenant->slug}.test"],
+            [
+                'name' => "{$tenant->name} Owner",
+                'password' => Hash::make('password'),
+                'role' => UserRole::Admin,
+            ],
+        );
+
+        // An agent with access to support only, so the difference between
+        // admin reach and inbox membership is visible without editing data.
+        $agent = User::firstOrCreate(
+            ['email' => "agent@{$tenant->slug}.test"],
+            [
+                'name' => "{$tenant->name} Agent",
+                'password' => Hash::make('password'),
+                'role' => UserRole::Agent,
+            ],
+        );
+
+        $support = Inbox::firstOrCreate(
+            ['address' => "support@{$tenant->slug}.test"],
+            ['name' => 'Support'],
+        );
+
+        $billing = Inbox::firstOrCreate(
+            ['address' => "billing@{$tenant->slug}.test"],
+            ['name' => 'Billing'],
+        );
+
+        $agent->inboxes()->syncWithoutDetaching([$support->id]);
+
+        if (Conversation::query()->exists()) {
+            return;
+        }
+
+        $this->seedThread(
+            $support,
+            'ana@example.com',
+            'Ana Petrović',
+            'Password reset email never arrives',
+            "I've asked for a reset three times and nothing turns up, spam included.",
+            $owner,
+            "Checked the logs — they're being accepted then bounced at their end.",
+            ConversationStatus::Open,
+        );
+
+        $this->seedThread(
+            $billing,
+            'finance@example.org',
+            'Marko Ilić',
+            'Duplicate charge on invoice 2291',
+            'We appear to have been billed twice for the same month.',
+            $owner,
+            'Confirmed a duplicate. Refund raised, should land in a few days.',
+            ConversationStatus::Resolved,
+        );
+    }
+
+    private function seedThread(
+        Inbox $inbox,
+        string $email,
+        string $name,
+        string $subject,
+        string $inbound,
+        User $agent,
+        string $reply,
+        ConversationStatus $status,
+    ): void {
+        $contact = Contact::firstOrCreate(['email' => $email], ['name' => $name]);
+
+        $conversation = Conversation::create([
+            'inbox_id' => $inbox->id,
+            'contact_id' => $contact->id,
+            'subject' => $subject,
+            'status' => $status,
+        ]);
+
+        $this->addMessage($conversation, $contact, $inbound);
+        $this->addMessage($conversation, $agent, $reply);
+    }
+
+    private function addMessage(Conversation $conversation, Contact|User $author, string $body): void
+    {
+        $message = Message::make(['body_text' => $body]);
+        $message->conversation()->associate($conversation);
+        $message->author()->associate($author);
+        $message->save();
     }
 }

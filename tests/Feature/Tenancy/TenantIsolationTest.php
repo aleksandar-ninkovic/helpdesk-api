@@ -8,27 +8,12 @@ use App\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Tests\Concerns\InteractsWithTenants;
 use Tests\TestCase;
 
 class TenantIsolationTest extends TestCase
 {
-    use RefreshDatabase;
-
-    private function urlFor(Tenant $tenant, string $path): string
-    {
-        return "https://{$tenant->slug}.laravel12.test{$path}";
-    }
-
-    /**
-     * Sanctum only starts a session for requests from a trusted frontend,
-     * matched on the Referer — which for a tenant is its own subdomain.
-     */
-    private function fromTenantFrontend(Tenant $tenant): static
-    {
-        return $this->withHeaders([
-            'Referer' => "https://{$tenant->slug}.laravel12.test/",
-        ]);
-    }
+    use InteractsWithTenants, RefreshDatabase;
 
     public function test_queries_only_return_records_of_the_current_tenant(): void
     {

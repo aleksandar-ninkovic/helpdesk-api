@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Enums\UserRole;
 use App\Models\Concerns\BelongsToTenant;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
@@ -25,6 +28,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'role',
     ];
 
     /**
@@ -47,6 +51,32 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'role' => UserRole::class,
         ];
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === UserRole::Admin;
+    }
+
+    /**
+     * Inboxes this agent has been granted. Not meaningful for admins, who
+     * reach every inbox in their tenant regardless — check isAdmin() first
+     * rather than reading anything into an admin's empty membership list.
+     *
+     * @return BelongsToMany<Inbox, $this>
+     */
+    public function inboxes(): BelongsToMany
+    {
+        return $this->belongsToMany(Inbox::class)->withTimestamps();
+    }
+
+    /**
+     * @return HasMany<Conversation, $this>
+     */
+    public function assignedConversations(): HasMany
+    {
+        return $this->hasMany(Conversation::class, 'assignee_id');
     }
 }
