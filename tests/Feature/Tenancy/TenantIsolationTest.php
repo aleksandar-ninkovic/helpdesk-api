@@ -145,8 +145,8 @@ class TenantIsolationTest extends TestCase
         // Re-resolve from the session the way a fresh HTTP request would.
         Auth::forgetGuards();
 
-        // The session cookie is still valid and still says "user 1", but on
-        // globex the tenant-scoped lookup can't find that user, so the
+        // Even handed a session that names a real, currently-logged-in user,
+        // globex can't resolve them: the lookup is tenant-scoped, so the
         // request is simply unauthenticated rather than leaking across.
         $this->getJson($this->urlFor($globex, '/api/user'))
             ->assertUnauthorized();
@@ -196,9 +196,10 @@ class TenantIsolationTest extends TestCase
 
         $acmeUser = User::factory()->create(['tenant_id' => $acme->id]);
 
-        // SESSION_DOMAIN is ".laravel12.test", so a browser hands the same
-        // session cookie to every tenant subdomain. Presenting acme's
-        // authenticated session to globex must not be accepted.
+        // Session cookies are host-scoped, so a browser shouldn't be able to
+        // reach this state — which is exactly why it's worth pinning down.
+        // An acme identity resolved on globex by any means at all must be
+        // refused rather than quietly served.
         $this->actingAs($acmeUser)
             ->getJson($this->urlFor($globex, '/api/user'))
             ->assertForbidden();

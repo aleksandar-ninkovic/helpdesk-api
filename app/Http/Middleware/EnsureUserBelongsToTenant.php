@@ -8,16 +8,17 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Rejects a session that was established on one tenant but presented to
+ * Rejects an identity that belongs to one tenant but is presented to
  * another.
  *
- * This matters because SESSION_DOMAIN is ".laravel12.test", so the browser
- * sends the same session cookie to every tenant subdomain. In practice
- * TenantScope already blocks this — the session guard's user lookup is
- * tenant-scoped, so a foreign user simply doesn't resolve and the request
- * is unauthenticated. This middleware is the explicit second line: it keeps
- * the invariant stated and tested rather than emergent, so that removing or
- * bypassing the global scope can't quietly turn into a cross-tenant hole.
+ * This is the third of three layers, and the only one that isn't
+ * incidental. Session cookies are host-scoped (SESSION_DOMAIN is unset), so
+ * a browser won't send one tenant's session to another in the first place;
+ * and TenantScope means a foreign user wouldn't resolve even if it did.
+ * This middleware states the invariant outright so it survives changes to
+ * either of those — re-widening the cookie domain, or an identity that
+ * arrives by some route other than the session guard, such as a token on an
+ * internal service call.
  */
 class EnsureUserBelongsToTenant
 {
