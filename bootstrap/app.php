@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Middleware\EnsureUserBelongsToTenant;
 use App\Http\Middleware\LogApiRequest;
+use App\Http\Middleware\ResolveTenant;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -14,7 +16,17 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->statefulApi();
-        $middleware->api(append: [LogApiRequest::class]);
+
+        $middleware->api(append: [
+            EnsureUserBelongsToTenant::class,
+            LogApiRequest::class,
+        ]);
+
+        // Prepended last so it lands ahead of Sanctum's stateful middleware:
+        // the tenant has to be resolved before anything touches the session
+        // guard, since TenantScope is what keeps a foreign tenant's user from
+        // resolving at all.
+        $middleware->prependToGroup('api', ResolveTenant::class);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //
