@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use LogicException;
 
 class User extends Authenticatable
 {
@@ -55,15 +56,56 @@ class User extends Authenticatable
         ];
     }
 
-    public function isAdmin(): bool
+    protected static function booted(): void
     {
-        return $this->role === UserRole::Admin;
+        // Registered here rather than on `saving`, which fires *before*
+        // `creating` — and `creating` is where BelongsToTenant stamps
+        // tenant_id. Listeners registered in booted() run after trait boots,
+        // so by this point the stamp has happened.
+        static::creating(fn (self $user) => $user->assertRoleMatchesTenancy());
+        static::updating(fn (self $user) => $user->assertRoleMatchesTenancy());
     }
 
     /**
-     * Inboxes this agent has been granted. Not meaningful for admins, who
-     * reach every inbox in their tenant regardless — check isAdmin() first
-     * rather than reading anything into an admin's empty membership list.
+     * Platform staff belong to no tenant; every other role must belong to one.
+     * A last line behind request validation, to catch seeders and jobs.
+     *
+     * @throws LogicException
+     */
+    public function assertRoleMatchesTenancy(): void
+    {
+        $needsTenant = $this->role->isTenantRole();
+
+        if ($needsTenant && $this->tenant_id === null) {
+            throw new LogicException("Role [{$this->role->value}] requires a tenant.");
+        }
+
+        if (! $needsTenant && $this->tenant_id !== null) {
+            throw new LogicException("Role [{$this->role->value}] must not belong to a tenant.");
+        }
+    }
+
+    /** Owner or admin: everything in the tenant, not only assigned inboxes. */
+    public function hasFullTenantAccess(): bool
+    {
+        return $this->role->grantsFullTenantAccess();
+    }
+
+    public function isOwner(): bool
+    {
+        return $this->role === UserRole::Owner;
+    }
+
+    public function isPlatformAdmin(): bool
+    {
+        return $this->role === UserRole::PlatformAdmin;
+    }
+
+    /**
+     * Inboxes this agent has been granted. Not meaningful for owners and
+     * admins, who reach every inbox in their tenant regardless — check
+     * hasFullTenantAccess() first rather than reading anything into an
+     * empty membership list.
      *
      * @return BelongsToMany<Inbox, $this>
      */

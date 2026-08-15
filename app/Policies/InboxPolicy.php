@@ -19,22 +19,22 @@ class InboxPolicy
 
     public function view(User $user, Inbox $inbox): bool
     {
-        return $user->isAdmin() || $this->isMember($user, $inbox);
+        return $user->hasFullTenantAccess() || $this->isMember($user, $inbox);
     }
 
     public function create(User $user): bool
     {
-        return $user->isAdmin();
+        return $user->hasFullTenantAccess();
     }
 
     public function update(User $user, Inbox $inbox): bool
     {
-        return $user->isAdmin();
+        return $user->hasFullTenantAccess();
     }
 
     public function delete(User $user, Inbox $inbox): bool
     {
-        return $user->isAdmin();
+        return $user->hasFullTenantAccess();
     }
 
     /**

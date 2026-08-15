@@ -2,11 +2,43 @@
 
 namespace App\Enums;
 
+/**
+ * Who someone is. The first three are tenant roles and require a tenant;
+ * PlatformAdmin is the opposite and must have none — see
+ * User::assertRoleMatchesTenancy().
+ */
 enum UserRole: string
 {
-    /** Full reach within their own tenant, including every inbox. */
+    /** The tenant's principal. Full reach, and can't be demoted by an admin. */
+    case Owner = 'owner';
+
+    /** Full reach within their tenant: users, inboxes, every conversation. */
     case Admin = 'admin';
 
     /** Reaches only the inboxes they've been granted access to. */
     case Agent = 'agent';
+
+    /**
+     * Platform staff, belonging to no tenant. Provisions tenants; deliberately
+     * has no route into any tenant's conversations.
+     */
+    case PlatformAdmin = 'platform_admin';
+
+    /** Everything in the tenant, rather than only assigned inboxes. */
+    public function grantsFullTenantAccess(): bool
+    {
+        return in_array($this, [self::Owner, self::Admin], true);
+    }
+
+    /** Roles that exist inside a tenant, and so require a tenant_id. */
+    public function isTenantRole(): bool
+    {
+        return $this !== self::PlatformAdmin;
+    }
+
+    /** Roles an owner or admin may hand out when inviting. */
+    public function isInvitable(): bool
+    {
+        return $this->isTenantRole() && $this !== self::Owner;
+    }
 }

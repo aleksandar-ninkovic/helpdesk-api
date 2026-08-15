@@ -2,12 +2,14 @@
 
 namespace Tests\Feature\Tenancy;
 
+use App\Models\Invitation;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Tests\Concerns\InteractsWithTenants;
 use Tests\TestCase;
 
@@ -60,14 +62,18 @@ class TenantIsolationTest extends TestCase
         $this->assertCount(2, $all);
     }
 
-    public function test_registering_on_a_tenant_subdomain_creates_a_user_in_that_tenant(): void
+    public function test_accepting_an_invitation_creates_a_user_in_that_tenant(): void
     {
         $tenant = Tenant::factory()->create(['slug' => 'acme']);
+        $token = Str::random(48);
+
+        $this->asTenant($tenant, fn () => Invitation::factory()
+            ->withToken($token)
+            ->create(['email' => 'test@example.com']));
 
         $this->fromTenantFrontend($tenant)
-            ->postJson($this->urlFor($tenant, '/api/register'), [
+            ->postJson($this->urlFor($tenant, "/api/invitations/token/{$token}/accept"), [
                 'name' => 'Test User',
-                'email' => 'test@example.com',
                 'password' => 'password123',
                 'password_confirmation' => 'password123',
             ])
@@ -79,32 +85,38 @@ class TenantIsolationTest extends TestCase
         ]);
     }
 
-    public function test_the_same_email_can_register_in_two_different_tenants(): void
+    public function test_the_same_email_can_hold_an_account_in_two_different_tenants(): void
     {
         $acme = Tenant::factory()->create(['slug' => 'acme']);
         $globex = Tenant::factory()->create(['slug' => 'globex']);
 
+        $acmeToken = Str::random(48);
+        $globexToken = Str::random(48);
+
+        $this->asTenant($acme, fn () => Invitation::factory()
+            ->withToken($acmeToken)->create(['email' => 'shared@example.com']));
+        $this->asTenant($globex, fn () => Invitation::factory()
+            ->withToken($globexToken)->create(['email' => 'shared@example.com']));
+
         $payload = [
-            'name' => 'Test User',
-            'email' => 'shared@example.com',
+            'name' => 'Shared Person',
             'password' => 'password123',
             'password_confirmation' => 'password123',
         ];
 
         $this->fromTenantFrontend($acme)
-            ->postJson($this->urlFor($acme, '/api/register'), $payload)
+            ->postJson($this->urlFor($acme, "/api/invitations/token/{$acmeToken}/accept"), $payload)
             ->assertCreated();
 
-        // Registering logs the user in, and the guard caches that resolved
+        // Accepting signs the new user in, and the guard caches that resolved
         // user for the rest of the test process. A browser has no such cache:
         // it sends a cookie and the guard re-resolves from the session on
         // every request. Forgetting the guards reproduces that, and is what
-        // makes the assertion below meaningful — the acme session is still in
-        // place, but must not resolve to a user on globex.
+        // makes the second acceptance meaningful.
         Auth::forgetGuards();
 
         $this->fromTenantFrontend($globex)
-            ->postJson($this->urlFor($globex, '/api/register'), $payload)
+            ->postJson($this->urlFor($globex, "/api/invitations/token/{$globexToken}/accept"), $payload)
             ->assertCreated();
 
         $this->assertSame(2, User::acrossAllTenants()->where('email', 'shared@example.com')->count());
@@ -135,22 +147,6 @@ class TenantIsolationTest extends TestCase
         // request is simply unauthenticated rather than leaking across.
         $this->getJson($this->urlFor($globex, '/api/user'))
             ->assertUnauthorized();
-    }
-
-    public function test_an_email_must_still_be_unique_within_a_tenant(): void
-    {
-        $tenant = Tenant::factory()->create(['slug' => 'acme']);
-        User::factory()->create(['tenant_id' => $tenant->id, 'email' => 'taken@example.com']);
-
-        $this->fromTenantFrontend($tenant)
-            ->postJson($this->urlFor($tenant, '/api/register'), [
-                'name' => 'Test User',
-                'email' => 'taken@example.com',
-                'password' => 'password123',
-                'password_confirmation' => 'password123',
-            ])
-            ->assertStatus(422)
-            ->assertJsonValidationErrors(['email']);
     }
 
     public function test_a_user_cannot_log_in_on_another_tenants_subdomain(): void

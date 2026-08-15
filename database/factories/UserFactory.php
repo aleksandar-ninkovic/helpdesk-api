@@ -41,6 +41,23 @@ class UserFactory extends Factory
         return $this->state(fn () => ['role' => UserRole::Admin]);
     }
 
+    public function owner(): static
+    {
+        return $this->state(fn () => ['role' => UserRole::Owner]);
+    }
+
+    /**
+     * Platform staff belong to no tenant, so build these *outside* any
+     * TenantContext. Setting tenant_id null here can't prevent the stamp —
+     * BelongsToTenant fills exactly when the column is null — so creating one
+     * inside a tenant context throws from assertRoleMatchesTenancy, which is
+     * the intended signal rather than a snag to work around.
+     */
+    public function platformAdmin(): static
+    {
+        return $this->state(fn () => ['role' => UserRole::PlatformAdmin]);
+    }
+
     /**
      * Indicate that the model's email address should be unverified.
      */

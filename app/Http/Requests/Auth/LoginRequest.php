@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Tenancy\TenantContext;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
@@ -42,7 +43,40 @@ class LoginRequest extends FormRequest
             ]);
         }
 
+        $this->ensureBelongsHere();
+
         RateLimiter::clear($this->throttleKey());
+    }
+
+    /**
+     * The central domain is the platform staff area; tenant staff sign in on
+     * their own subdomain. Only the first check is load-bearing — a tenant's
+     * subdomain already can't authenticate anyone else, because TenantScope
+     * hides them from the user lookup — but stating both keeps the rule in
+     * one readable place.
+     *
+     * Deliberately fails with the same message as bad credentials, so this
+     * can't be used to discover that an address has an account elsewhere.
+     */
+    protected function ensureBelongsHere(): void
+    {
+        $tenant = app(TenantContext::class);
+        $user = Auth::user();
+
+        $misplaced = $tenant->check()
+            ? $user->tenant_id !== $tenant->id()
+            : ! $user->isPlatformAdmin();
+
+        if (! $misplaced) {
+            return;
+        }
+
+        Auth::guard('web')->logout();
+        RateLimiter::hit($this->throttleKey());
+
+        throw ValidationException::withMessages([
+            'email' => __('auth.failed'),
+        ]);
     }
 
     /**

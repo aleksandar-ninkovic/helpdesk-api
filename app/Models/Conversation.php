@@ -82,7 +82,7 @@ class Conversation extends Model
      */
     public function scopeVisibleTo(Builder $query, User $user): void
     {
-        if ($user->isAdmin()) {
+        if ($user->hasFullTenantAccess()) {
             return;
         }
 

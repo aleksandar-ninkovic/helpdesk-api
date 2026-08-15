@@ -23,6 +23,17 @@ class TenantSeeder extends Seeder
             ['name' => 'Globex', 'slug' => 'globex'],
         ];
 
+        // Platform staff belong to no tenant, so this must happen outside
+        // any TenantContext or BelongsToTenant would stamp one.
+        User::firstOrCreate(
+            ['email' => 'platform@laravel12.test'],
+            [
+                'name' => 'Platform Admin',
+                'password' => Hash::make('password'),
+                'role' => UserRole::PlatformAdmin,
+            ],
+        );
+
         foreach ($tenants as $attributes) {
             $tenant = Tenant::firstOrCreate(['slug' => $attributes['slug']], $attributes);
 
@@ -41,6 +52,17 @@ class TenantSeeder extends Seeder
             ['email' => "owner@{$tenant->slug}.test"],
             [
                 'name' => "{$tenant->name} Owner",
+                'password' => Hash::make('password'),
+                'role' => UserRole::Owner,
+            ],
+        );
+
+        // A second full-access user, so the owner/admin distinction is
+        // visible without editing data.
+        User::firstOrCreate(
+            ['email' => "admin@{$tenant->slug}.test"],
+            [
+                'name' => "{$tenant->name} Admin",
                 'password' => Hash::make('password'),
                 'role' => UserRole::Admin,
             ],

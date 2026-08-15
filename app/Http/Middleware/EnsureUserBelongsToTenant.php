@@ -8,17 +8,20 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Rejects an identity that belongs to one tenant but is presented to
- * another.
+ * Keeps an identity and the tenant it's presented to in agreement, in both
+ * directions.
  *
- * This is the third of three layers, and the only one that isn't
- * incidental. Session cookies are host-scoped (SESSION_DOMAIN is unset), so
- * a browser won't send one tenant's session to another in the first place;
- * and TenantScope means a foreign user wouldn't resolve even if it did.
- * This middleware states the invariant outright so it survives changes to
- * either of those — re-widening the cookie domain, or an identity that
- * arrives by some route other than the session guard, such as a token on an
- * internal service call.
+ * The mismatch case is defence in depth: session cookies are host-scoped and
+ * TenantScope already stops a foreign tenant's user resolving, so it should
+ * be unreachable.
+ *
+ * The no-tenant case is not. The central domain deliberately resolves no
+ * tenant, which switches off TenantScope so operator tooling and jobs can
+ * read across tenants — and a tenant owner or admin reaching a request in
+ * that state also switches off Conversation::scopeVisibleTo, since it doesn't
+ * narrow for full-access users. Those two correct behaviours compose into a
+ * cross-tenant read. Tenant users therefore have no business on the central
+ * domain at all, and are refused here.
  */
 class EnsureUserBelongsToTenant
 {
@@ -28,9 +31,16 @@ class EnsureUserBelongsToTenant
     {
         $user = $request->user();
 
-        if ($user !== null && $this->context->check()
-            && $user->tenant_id !== $this->context->id()) {
-            abort(403, 'This account does not belong to the current tenant.');
+        if ($user === null) {
+            return $next($request);
+        }
+
+        if ($this->context->check()) {
+            if ($user->tenant_id !== $this->context->id()) {
+                abort(403, 'This account does not belong to the current tenant.');
+            }
+        } elseif ($user->tenant_id !== null) {
+            abort(403, 'This account belongs to a tenant and cannot be used here.');
         }
 
         return $next($request);

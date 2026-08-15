@@ -17,7 +17,7 @@ class InboxController extends Controller
     {
         $user = $request->user();
 
-        $inboxes = $user->isAdmin()
+        $inboxes = $user->hasFullTenantAccess()
             ? Inbox::query()->orderBy('name')->get()
             : $user->inboxes()->orderBy('name')->get();
 
