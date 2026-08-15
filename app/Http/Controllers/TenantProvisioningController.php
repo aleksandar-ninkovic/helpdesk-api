@@ -55,7 +55,7 @@ class TenantProvisioningController extends Controller
         });
 
         Notification::route('mail', $invitation->email)
-            ->notify(new InvitationIssued($invitation, $token));
+            ->notify(InvitationIssued::for($invitation, $token));
 
         return response()->json([
             'id' => $tenant->id,

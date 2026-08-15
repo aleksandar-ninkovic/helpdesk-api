@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\Contact;
 use App\Models\User;
+use App\Tenancy\QueueTenancy;
 use App\Tenancy\TenantContext;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\ServiceProvider;
@@ -31,5 +32,7 @@ class AppServiceProvider extends ServiceProvider
             'contact' => Contact::class,
             'user' => User::class,
         ]);
+
+        QueueTenancy::register($this->app->make(TenantContext::class));
     }
 }

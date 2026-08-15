@@ -65,6 +65,25 @@ services:
     networks:
       - helpdesk
 
+  worker:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    container_name: helpdesk-worker
+    restart: unless-stopped
+    working_dir: /var/www/html
+    # --tries and --max-time keep a crashing or leaking worker from running
+    # forever; restart: unless-stopped brings it straight back.
+    command: php artisan queue:work --tries=3 --max-time=3600
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      - mariadb
+      - redis
+      - rabbitmq
+    networks:
+      - helpdesk
+
   rabbitmq:
     image: rabbitmq:3.13-management-alpine
     container_name: helpdesk-rabbitmq

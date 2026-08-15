@@ -39,7 +39,7 @@ class InvitationController extends Controller
         );
 
         Notification::route('mail', $invitation->email)
-            ->notify(new InvitationIssued($invitation, $token));
+            ->notify(InvitationIssued::for($invitation, $token));
 
         return InvitationResource::make($invitation)
             ->response()

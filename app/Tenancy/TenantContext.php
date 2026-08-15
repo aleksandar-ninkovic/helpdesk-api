@@ -61,6 +61,17 @@ class TenantContext
      * This is the seam for contexts that have no HTTP request to resolve
      * from — queued jobs, artisan commands, tests.
      *
+     * Careful when dispatching from inside the callback: Job::dispatch()
+     * returns a PendingDispatch that only dispatches when it is destroyed, so
+     *
+     *     runFor($tenant, fn () => SomeJob::dispatch())   // wrong
+     *
+     * returns that object, keeps it alive past the restore below, and pushes
+     * the job with the tenant already gone. Use a block closure so it is
+     * destroyed inside:
+     *
+     *     runFor($tenant, function () { SomeJob::dispatch(); })
+     *
      * @template TReturn
      *
      * @param  Closure(): TReturn  $callback

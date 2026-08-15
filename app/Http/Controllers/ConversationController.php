@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\RecordMessage;
 use App\Enums\ConversationStatus;
 use App\Http\Requests\Conversations\StoreConversationRequest;
 use App\Http\Requests\Conversations\UpdateConversationRequest;
@@ -9,7 +10,6 @@ use App\Http\Resources\ConversationResource;
 use App\Models\Contact;
 use App\Models\Conversation;
 use App\Models\Inbox;
-use App\Models\Message;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
@@ -48,13 +48,13 @@ class ConversationController extends Controller
      * Simulates an inbound message. Real ingestion will do the same three
      * writes, differing only in where the contact and body come from.
      */
-    public function store(StoreConversationRequest $request): ConversationResource
+    public function store(StoreConversationRequest $request, RecordMessage $record): ConversationResource
     {
         $inbox = Inbox::findOrFail($request->integer('inbox_id'));
 
         $this->authorize('createIn', [Conversation::class, $inbox]);
 
-        $conversation = DB::transaction(function () use ($request, $inbox) {
+        $conversation = DB::transaction(function () use ($request, $inbox, $record) {
             $contact = Contact::firstOrCreate(
                 ['email' => $request->string('contact_email')->value()],
                 ['name' => $request->string('contact_name')->value() ?: null],
@@ -68,10 +68,11 @@ class ConversationController extends Controller
             ]);
 
             // Authored by the contact: this is inbound, not an agent reply.
-            $message = Message::make(['body_text' => $request->string('body')->value()]);
-            $message->conversation()->associate($conversation);
-            $message->author()->associate($contact);
-            $message->save();
+            $record(
+                conversation: $conversation,
+                author: $contact,
+                body: $request->string('body')->value(),
+            );
 
             return $conversation;
         });

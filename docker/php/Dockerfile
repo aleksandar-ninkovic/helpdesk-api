@@ -17,6 +17,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         intl \
         bcmath \
         opcache \
+        # php-amqplib, and so the RabbitMQ queue driver, requires it
+        sockets \
     && pecl install redis \
     && docker-php-ext-enable redis \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
