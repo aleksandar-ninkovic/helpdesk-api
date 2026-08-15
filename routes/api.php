@@ -6,6 +6,7 @@ use App\Http\Controllers\InboxController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\TenantController;
+use App\Http\Controllers\UserController;
 use App\Http\Controllers\TenantProvisioningController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -30,6 +31,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Tenant staff.
     Route::get('/inboxes', [InboxController::class, 'index']);
+    Route::get('/users', [UserController::class, 'index']);
 
     Route::get('/conversations', [ConversationController::class, 'index']);
     Route::post('/conversations', [ConversationController::class, 'store']);
