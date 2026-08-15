@@ -3,12 +3,12 @@
 namespace App\Tenancy;
 
 use App\Models\Tenant;
-use Illuminate\Contracts\Queue\Job;
 use Illuminate\Queue\Events\JobExceptionOccurred;
 use Illuminate\Queue\Events\JobFailed;
 use Illuminate\Queue\Events\JobProcessed;
 use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Support\Facades\Queue;
+use WeakMap;
 
 /**
  * Carries the tenant across the queue boundary.
@@ -28,20 +28,31 @@ use Illuminate\Support\Facades\Queue;
 class QueueTenancy
 {
     /**
-     * Whatever was current before each job took over, keyed by job uuid.
+     * Whatever was current before each job took over, keyed by the job itself.
      *
-     * @var array<string, Tenant|null>
+     * A WeakMap rather than an array so this cannot grow without bound. Keying
+     * by uuid would rely on one of the completion events always firing to
+     * remove the entry — probably true, since every path that skips them also
+     * ends the process, but that's an argument about framework internals
+     * rather than a guarantee, and unbounded growth is a bad thing to be wrong
+     * about. A weak reference is reclaimed when the job is collected whether
+     * or not anything fired, so the size is bounded by jobs actually in
+     * flight.
+     *
+     * @var WeakMap<object, Tenant|null>
      */
-    private static array $displaced = [];
+    private static ?WeakMap $displaced = null;
 
     public static function register(TenantContext $context): void
     {
+        static::$displaced = new WeakMap;
+
         Queue::createPayloadUsing(
             fn () => ['tenant_id' => $context->id()]
         );
 
         Queue::before(function (JobProcessing $event) use ($context) {
-            static::$displaced[static::key($event->job)] = $context->current();
+            static::$displaced[$event->job] = $context->current();
 
             $tenantId = $event->job->payload()['tenant_id'] ?? null;
 
@@ -57,17 +68,18 @@ class QueueTenancy
          * one event, the first job finished and wiped the context, and the
          * second was then dispatched with a payload carrying no tenant at all.
          *
-         * Keyed by job uuid because a failing job raises both
-         * JobExceptionOccurred and JobFailed, and an unkeyed stack would be
-         * popped twice for one job.
+         * Keyed per job because a failing job raises both JobExceptionOccurred
+         * and JobFailed, and an unkeyed stack would be unwound twice for one
+         * job. The entry is removed on the first of them to arrive, so the
+         * second is a no-op.
          */
         $restore = function (JobProcessed|JobFailed|JobExceptionOccurred $event) use ($context) {
-            $key = static::key($event->job);
-
-            if (array_key_exists($key, static::$displaced)) {
-                $context->set(static::$displaced[$key]);
-                unset(static::$displaced[$key]);
+            if (! isset(static::$displaced[$event->job])) {
+                return;
             }
+
+            $context->set(static::$displaced[$event->job]);
+            unset(static::$displaced[$event->job]);
         };
 
         Queue::after($restore);
@@ -75,8 +87,9 @@ class QueueTenancy
         Queue::exceptionOccurred($restore);
     }
 
-    private static function key(Job $job): string
+    /** Jobs still in flight, for the test that pins the bound. */
+    public static function displacedCount(): int
     {
-        return $job->uuid() ?? $job->getJobId() ?? spl_object_hash($job);
+        return static::$displaced === null ? 0 : count(static::$displaced);
     }
 }

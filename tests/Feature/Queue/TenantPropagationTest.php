@@ -3,11 +3,13 @@
 namespace Tests\Feature\Queue;
 
 use App\Models\Tenant;
+use App\Tenancy\QueueTenancy;
 use App\Tenancy\TenantContext;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\DB;
@@ -116,6 +118,57 @@ class TenantPropagationTest extends TestCase
             $context->id(),
             'the dispatching context must survive an inline job'
         );
+    }
+
+    public function test_in_flight_bookkeeping_does_not_accumulate(): void
+    {
+        $tenant = Tenant::factory()->create();
+
+        foreach (range(1, 5) as $ignored) {
+            $this->asTenant($tenant, function () {
+                RecordsItsTenant::dispatch();
+            });
+            $this->artisan('queue:work', ['--once' => true]);
+        }
+
+        $this->assertSame(0, QueueTenancy::displacedCount());
+    }
+
+    public function test_bookkeeping_is_reclaimed_even_when_no_completion_event_fires(): void
+    {
+        $tenant = Tenant::factory()->create();
+        $context = app(TenantContext::class);
+
+        // Simulate the case the WeakMap exists for: a job that starts and then
+        // vanishes without any of after/failing/exceptionOccurred arriving.
+        // Keyed by uuid this would leak an entry forever; keyed weakly by the
+        // job, dropping the last reference is enough.
+        $job = new class
+        {
+            public function uuid(): string
+            {
+                return 'orphan';
+            }
+
+            /** @return array<string, mixed> */
+            public function payload(): array
+            {
+                return [];
+            }
+        };
+
+        event(new JobProcessing('database', $job));
+        $this->assertSame(1, QueueTenancy::displacedCount(), 'the entry should exist while the job does');
+
+        unset($job);
+
+        $this->assertSame(
+            0,
+            QueueTenancy::displacedCount(),
+            'a job that disappears without completing must not leave bookkeeping behind'
+        );
+
+        $context->forget();
     }
 }
 
