@@ -8,10 +8,25 @@ use Closure;
 
 trait InteractsWithTenants
 {
+    /**
+     * The app's own domain, read from config rather than written out, so
+     * renaming it stays a single change to TENANCY_CENTRAL_DOMAINS.
+     */
+    protected function centralDomain(): string
+    {
+        return config('tenancy.central_domains')[0];
+    }
+
+    /** A URL on the central domain, where no tenant resolves. */
+    protected function centralUrl(string $path = '/'): string
+    {
+        return 'https://'.$this->centralDomain().$path;
+    }
+
     /** A URL on the tenant's own subdomain, which is what ResolveTenant reads. */
     protected function urlFor(Tenant $tenant, string $path): string
     {
-        return "https://{$tenant->slug}.laravel12.test{$path}";
+        return "https://{$tenant->slug}.{$this->centralDomain()}{$path}";
     }
 
     /**
@@ -21,8 +36,14 @@ trait InteractsWithTenants
     protected function fromTenantFrontend(Tenant $tenant): static
     {
         return $this->withHeaders([
-            'Referer' => "https://{$tenant->slug}.laravel12.test/",
+            'Referer' => $this->urlFor($tenant, '/'),
         ]);
+    }
+
+    /** The same, for the platform staff area on the central domain. */
+    protected function fromCentralFrontend(): static
+    {
+        return $this->withHeaders(['Referer' => $this->centralUrl('/')]);
     }
 
     /**

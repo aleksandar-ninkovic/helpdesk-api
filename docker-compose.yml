@@ -1,25 +1,29 @@
+# Pinned so the project name (and therefore volume and network names)
+# doesn't change if the directory is renamed.
+name: helpdesk
+
 services:
   app:
     build:
       context: .
       dockerfile: docker/php/Dockerfile
-    container_name: laravel12-app
+    container_name: helpdesk-app
     restart: unless-stopped
     working_dir: /var/www/html
     volumes:
       - .:/var/www/html
     environment:
-      - PHP_IDE_CONFIG=serverName=laravel12.test
+      - PHP_IDE_CONFIG=serverName=helpdesk.test
     depends_on:
       - mariadb
       - redis
       - rabbitmq
     networks:
-      - laravel12
+      - helpdesk
 
   nginx:
     image: nginx:1.27-alpine
-    container_name: laravel12-nginx
+    container_name: helpdesk-nginx
     restart: unless-stopped
     ports:
       - "8080:80"
@@ -31,15 +35,15 @@ services:
     depends_on:
       - app
     networks:
-      - laravel12
+      - helpdesk
 
   mariadb:
     image: mariadb:11.4
-    container_name: laravel12-mariadb
+    container_name: helpdesk-mariadb
     restart: unless-stopped
     environment:
-      MARIADB_DATABASE: ${DB_DATABASE:-laravel12}
-      MARIADB_USER: ${DB_USERNAME:-laravel12}
+      MARIADB_DATABASE: ${DB_DATABASE:-helpdesk}
+      MARIADB_USER: ${DB_USERNAME:-helpdesk}
       MARIADB_PASSWORD: ${DB_PASSWORD:-secret}
       MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root_secret}
     ports:
@@ -48,25 +52,25 @@ services:
       - mariadb-data:/var/lib/mysql
       - ./docker/mariadb/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     networks:
-      - laravel12
+      - helpdesk
 
   redis:
     image: redis:7-alpine
-    container_name: laravel12-redis
+    container_name: helpdesk-redis
     restart: unless-stopped
     ports:
       - "6379:6379"
     volumes:
       - redis-data:/data
     networks:
-      - laravel12
+      - helpdesk
 
   rabbitmq:
     image: rabbitmq:3.13-management-alpine
-    container_name: laravel12-rabbitmq
+    container_name: helpdesk-rabbitmq
     restart: unless-stopped
     environment:
-      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-laravel12}
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-helpdesk}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-secret}
     ports:
       - "5672:5672"
@@ -74,10 +78,10 @@ services:
     volumes:
       - rabbitmq-data:/var/lib/rabbitmq
     networks:
-      - laravel12
+      - helpdesk
 
 networks:
-  laravel12:
+  helpdesk:
     driver: bridge
 
 volumes:

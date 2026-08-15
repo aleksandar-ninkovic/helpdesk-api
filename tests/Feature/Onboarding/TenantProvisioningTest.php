@@ -26,7 +26,7 @@ class TenantProvisioningTest extends TestCase
         Notification::fake();
 
         $this->actingAs($this->platformAdmin())
-            ->postJson('https://laravel12.test/api/tenants', [
+            ->postJson($this->centralUrl('/api/tenants'), [
                 'name' => 'Initech',
                 'slug' => 'initech',
                 'owner_email' => 'boss@initech.com',
@@ -80,7 +80,7 @@ class TenantProvisioningTest extends TestCase
         // Refused before the policy is even reached: a tenant user has no
         // business on the central domain at all.
         $this->actingAs($admin)
-            ->postJson('https://laravel12.test/api/tenants', [
+            ->postJson($this->centralUrl('/api/tenants'), [
                 'name' => 'Initech',
                 'slug' => 'initech',
                 'owner_email' => 'boss@initech.com',
@@ -107,8 +107,8 @@ class TenantProvisioningTest extends TestCase
     {
         $platform = $this->platformAdmin();
 
-        $this->withHeaders(['Referer' => 'https://laravel12.test/'])
-            ->postJson('https://laravel12.test/api/login', [
+        $this->withHeaders(['Referer' => $this->centralUrl('/')])
+            ->postJson($this->centralUrl('/api/login'), [
                 'email' => $platform->email,
                 'password' => 'password',
             ])
@@ -120,7 +120,7 @@ class TenantProvisioningTest extends TestCase
     public function test_a_slug_that_is_not_a_single_dns_label_is_rejected(): void
     {
         $this->actingAs($this->platformAdmin())
-            ->postJson('https://laravel12.test/api/tenants', [
+            ->postJson($this->centralUrl('/api/tenants'), [
                 'name' => 'Initech',
                 // Would fall outside the one-level wildcard certificate, and
                 // ResolveTenant refuses nested subdomains anyway.

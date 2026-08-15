@@ -33,7 +33,7 @@ class CentralDomainAccessTest extends TestCase
 
         // Without the guard this returns 200 and every tenant's conversations.
         $this->actingAs($acmeAdmin)
-            ->getJson('https://laravel12.test/api/conversations')
+            ->getJson($this->centralUrl('/api/conversations'))
             ->assertForbidden();
     }
 
@@ -43,8 +43,8 @@ class CentralDomainAccessTest extends TestCase
 
         $admin = $this->asTenant($acme, fn () => User::factory()->admin()->create());
 
-        $this->withHeaders(['Referer' => 'https://laravel12.test/'])
-            ->postJson('https://laravel12.test/api/login', [
+        $this->withHeaders(['Referer' => $this->centralUrl('/')])
+            ->postJson($this->centralUrl('/api/login'), [
                 'email' => $admin->email,
                 'password' => 'password',
             ])

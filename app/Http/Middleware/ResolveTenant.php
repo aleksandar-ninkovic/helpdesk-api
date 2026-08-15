@@ -39,7 +39,7 @@ class ResolveTenant
     }
 
     /**
-     * Pull "acme" out of "acme.laravel12.test" for any configured central
+     * Pull "acme" out of "acme.helpdesk.test" for any configured central
      * domain. Returns null for hosts that aren't under one.
      */
     protected function slugFromHost(string $host): ?string

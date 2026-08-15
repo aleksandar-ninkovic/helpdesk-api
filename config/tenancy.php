@@ -14,6 +14,6 @@ return [
     |
     */
 
-    'central_domains' => explode(',', env('TENANCY_CENTRAL_DOMAINS', 'laravel12.test')),
+    'central_domains' => explode(',', env('TENANCY_CENTRAL_DOMAINS', 'helpdesk.test')),
 
 ];

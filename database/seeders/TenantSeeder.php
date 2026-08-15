@@ -26,7 +26,7 @@ class TenantSeeder extends Seeder
         // Platform staff belong to no tenant, so this must happen outside
         // any TenantContext or BelongsToTenant would stamp one.
         User::firstOrCreate(
-            ['email' => 'platform@laravel12.test'],
+            ['email' => 'platform@helpdesk.test'],
             [
                 'name' => 'Platform Admin',
                 'password' => Hash::make('password'),

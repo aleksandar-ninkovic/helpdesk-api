@@ -6,17 +6,18 @@ use App\Models\Tenant;
 use App\Models\User;
 use App\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\InteractsWithTenants;
 use Tests\TestCase;
 
 class TenantResolutionTest extends TestCase
 {
-    use RefreshDatabase;
+    use InteractsWithTenants, RefreshDatabase;
 
     public function test_a_known_subdomain_resolves_to_its_tenant(): void
     {
         $tenant = Tenant::factory()->create(['slug' => 'acme']);
 
-        $this->getJson('https://acme.laravel12.test/api/user');
+        $this->getJson('https://acme.'.$this->centralDomain().'/api/user');
 
         $this->assertTrue(app(TenantContext::class)->check());
         $this->assertSame($tenant->id, app(TenantContext::class)->id());
@@ -24,7 +25,7 @@ class TenantResolutionTest extends TestCase
 
     public function test_an_unknown_subdomain_is_not_found(): void
     {
-        $this->getJson('https://nope.laravel12.test/api/user')
+        $this->getJson('https://nope.'.$this->centralDomain().'/api/user')
             ->assertNotFound();
     }
 
@@ -32,7 +33,7 @@ class TenantResolutionTest extends TestCase
     {
         Tenant::factory()->create(['slug' => 'acme']);
 
-        $this->getJson('https://laravel12.test/api/user');
+        $this->getJson($this->centralUrl('/api/user'));
 
         $this->assertFalse(app(TenantContext::class)->check());
     }
@@ -43,7 +44,7 @@ class TenantResolutionTest extends TestCase
 
         // The wildcard TLS cert only covers one level, so a.b.domain should
         // never be accepted as tenant "a.b".
-        $this->getJson('https://a.acme.laravel12.test/api/user')
+        $this->getJson('https://a.acme.'.$this->centralDomain().'/api/user')
             ->assertNotFound();
     }
 

@@ -3,7 +3,6 @@
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Laravel\Sanctum\Http\Middleware\AuthenticateSession;
-use Laravel\Sanctum\Sanctum;
 
 return [
 
@@ -18,12 +17,19 @@ return [
     |
     */
 
-    'stateful' => explode(',', env('SANCTUM_STATEFUL_DOMAINS', sprintf(
-        '%s%s',
-        'localhost,localhost:3000,127.0.0.1,127.0.0.1:8000,::1',
-        Sanctum::currentApplicationUrlWithPort(),
-        // Sanctum::currentRequestHost(),
-    ))),
+    /*
+     * The central domain plus every tenant subdomain under it. Derived from
+     * the tenancy config so the app domain lives in exactly one place — see
+     * config/cors.php for why this is required directly rather than read via
+     * config(). Sanctum matches these with Str::is, so the wildcard is
+     * meaningful here.
+     */
+    'stateful' => array_merge(
+        ...array_map(
+            fn (string $domain) => [$domain, '*.'.$domain],
+            (require __DIR__.'/tenancy.php')['central_domains'],
+        )
+    ),
 
     /*
     |--------------------------------------------------------------------------

@@ -12,7 +12,7 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             // The subdomain this tenant is reached on, e.g. "acme" for
-            // acme.laravel12.test. Indexed because it's resolved on every
+            // acme.helpdesk.test. Indexed because it's resolved on every
             // single request to a tenant domain.
             $table->string('slug')->unique();
             $table->timestamps();

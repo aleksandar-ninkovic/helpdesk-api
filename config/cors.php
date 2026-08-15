@@ -1,5 +1,14 @@
 <?php
 
+/*
+ * Sourced from the tenancy config rather than repeating the domain here.
+ *
+ * Required directly rather than read through config(): config files are
+ * evaluated in filename order, so cors.php is loaded before tenancy.php and
+ * config('tenancy.central_domains') is still null at this point.
+ */
+$centralDomains = (require __DIR__.'/tenancy.php')['central_domains'];
+
 return [
 
     /*
@@ -19,15 +28,27 @@ return [
 
     'allowed_methods' => ['*'],
 
-    'allowed_origins' => explode(',', env('CORS_ALLOWED_ORIGINS', 'https://laravel12.test')),
+    'allowed_origins' => array_map(
+        fn (string $domain) => 'https://'.$domain,
+        $centralDomains,
+    ),
 
-    // Each tenant is served from its own subdomain, so the SPA's origin
-    // varies per tenant and can't be an exact-match list. Anchored and with
-    // the dots escaped, so it matches one label under the app domain only —
-    // not "evil-laravel12.test" or a nested "a.b.laravel12.test".
-    'allowed_origins_patterns' => [
-        '#^https://[a-z0-9-]+\.laravel12\.test(:\d+)?$#i',
-    ],
+    /*
+     * Each tenant is served from its own subdomain, so the SPA's origin varies
+     * per tenant and can't be an exact-match list.
+     *
+     * Derived rather than written out: when the domain was repeated here,
+     * changing TENANCY_CENTRAL_DOMAINS left this pattern behind and tenant
+     * subdomains silently stopped passing CORS — a failure only a browser
+     * sees, since curl ignores these headers entirely.
+     *
+     * Anchored, with the dots escaped, so it matches exactly one label under
+     * the app domain: not "evil-helpdesk.test", not a nested "a.b.helpdesk.test".
+     */
+    'allowed_origins_patterns' => array_map(
+        fn (string $domain) => '#^https://[a-z0-9-]+\.'.preg_quote($domain, '#').'(:\d+)?$#i',
+        $centralDomains,
+    ),
 
     'allowed_headers' => ['*'],
 

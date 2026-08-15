@@ -1,8 +1,8 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "aleksandar-ninkovic/helpdesk-api",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
+    "description": "Multi-tenant help desk API.",
     "keywords": ["laravel", "framework"],
     "license": "MIT",
     "require": {
