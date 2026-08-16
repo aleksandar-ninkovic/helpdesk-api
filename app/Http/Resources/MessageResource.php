@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Messages\QuotedText;
 use App\Models\Contact;
 use App\Models\Message;
 use Illuminate\Http\Request;
@@ -17,10 +18,18 @@ class MessageResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        // Computed here rather than stored, so the row keeps exactly what
+        // arrived and a better heuristic later applies to every old message
+        // without a backfill. body_text is the part someone wrote; the thread
+        // they quoted underneath is separate, so a client that renders only
+        // body_text is already correct.
+        $body = app(QuotedText::class)->split((string) $this->body_text);
+
         return [
             'id' => $this->id,
             'visibility' => $this->visibility,
-            'body_text' => $this->body_text,
+            'body_text' => $body['visible'],
+            'body_quoted' => $body['quoted'],
             'body_html' => $this->body_html,
             'author' => $this->whenLoaded('author', fn () => [
                 // Flattened to a kind + name rather than exposing the morph
