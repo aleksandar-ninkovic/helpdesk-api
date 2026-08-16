@@ -1,7 +1,5 @@
 <?php
 
-use PhpAmqpLib\Connection\AMQPLazyConnection;
-
 return [
 
     /*
@@ -77,7 +75,21 @@ return [
         'rabbitmq' => [
             'driver' => 'rabbitmq',
             'queue' => env('RABBITMQ_QUEUE', 'default'),
-            'connection' => AMQPLazyConnection::class,
+
+            /*
+             * No 'connection' key on purpose. Naming a class routes through a
+             * legacy branch the package has marked for removal, and the only
+             * lazy classes it accepts there are deprecated in php-amqplib.
+             * Omitting it takes AMQPConnectionFactory instead, which reads
+             * laziness from the config below.
+             *
+             * Lazy matters more than it looks: registering the payload hook in
+             * AppServiceProvider resolves the default queue connection on every
+             * request, so an eager connection would open a socket to RabbitMQ
+             * on requests that never queue anything. The package already
+             * defaults this to true; it's stated because it's load-bearing.
+             */
+            'lazy' => true,
 
             'hosts' => [
                 [
