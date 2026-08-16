@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use App\Models\Concerns\BelongsToTenant;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -30,6 +31,7 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+        'deactivated_at',
     ];
 
     /**
@@ -53,6 +55,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'role' => UserRole::class,
+            'deactivated_at' => 'datetime',
         ];
     }
 
@@ -83,6 +86,23 @@ class User extends Authenticatable
         if (! $needsTenant && $this->tenant_id !== null) {
             throw new LogicException("Role [{$this->role->value}] must not belong to a tenant.");
         }
+    }
+
+    public function isActive(): bool
+    {
+        return $this->deactivated_at === null;
+    }
+
+    /**
+     * People who can still be given work. Used by the assignee picker, and
+     * deliberately the default for listing users — the set that includes
+     * deactivated people is the one a caller has to ask for.
+     *
+     * @param  Builder<$this>  $query
+     */
+    public function scopeActive(Builder $query): void
+    {
+        $query->whereNull('deactivated_at');
     }
 
     /** Owner or admin: everything in the tenant, not only assigned inboxes. */

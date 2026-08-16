@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureUserBelongsToTenant;
+use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\LogApiRequest;
 use App\Http\Middleware\ResolveTenant;
 use Illuminate\Foundation\Application;
@@ -19,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->api(append: [
             EnsureUserBelongsToTenant::class,
+            EnsureUserIsActive::class,
             LogApiRequest::class,
         ]);
 

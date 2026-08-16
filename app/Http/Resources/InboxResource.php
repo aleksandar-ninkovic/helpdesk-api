@@ -21,6 +21,12 @@ class InboxResource extends JsonResource
             'name' => $this->name,
             'channel' => $this->channel,
             'address' => $this->address,
+            // Only on the admin screen, which loads the relation; the
+            // conversation filter has no use for it.
+            'members' => $this->whenLoaded('members', fn () => $this->members->map(fn ($member) => [
+                'id' => $member->id,
+                'name' => $member->name,
+            ])->values()),
         ];
     }
 }

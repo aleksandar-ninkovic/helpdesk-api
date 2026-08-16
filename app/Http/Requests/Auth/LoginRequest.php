@@ -67,7 +67,10 @@ class LoginRequest extends FormRequest
             ? $user->tenant_id !== $tenant->id()
             : ! $user->isPlatformAdmin();
 
-        if (! $misplaced) {
+        // A deactivated account fails the same way, and for the same reason:
+        // saying "your account is deactivated" would confirm the address
+        // exists to anyone guessing.
+        if (! $misplaced && $user->isActive()) {
             return;
         }
 

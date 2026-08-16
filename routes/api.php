@@ -6,8 +6,8 @@ use App\Http\Controllers\InboxController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\TenantController;
-use App\Http\Controllers\UserController;
 use App\Http\Controllers\TenantProvisioningController;
+use App\Http\Controllers\UserController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -32,6 +32,17 @@ Route::middleware('auth:sanctum')->group(function () {
     // Tenant staff.
     Route::get('/inboxes', [InboxController::class, 'index']);
     Route::get('/users', [UserController::class, 'index']);
+
+    // Administration. Each is guarded by its policy rather than by a
+    // middleware on the group, because the rules differ per target — see
+    // UserPolicy for the one rule they all come from.
+    Route::patch('/users/{user}', [UserController::class, 'update']);
+    Route::post('/users/{user}/deactivate', [UserController::class, 'deactivate']);
+    Route::post('/users/{user}/reactivate', [UserController::class, 'reactivate']);
+
+    Route::post('/inboxes', [InboxController::class, 'store']);
+    Route::patch('/inboxes/{inbox}', [InboxController::class, 'update']);
+    Route::delete('/inboxes/{inbox}', [InboxController::class, 'destroy']);
 
     Route::get('/conversations', [ConversationController::class, 'index']);
     Route::post('/conversations', [ConversationController::class, 'store']);

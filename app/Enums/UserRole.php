@@ -41,4 +41,27 @@ enum UserRole: string
     {
         return $this->isTenantRole() && $this !== self::Owner;
     }
+
+    /**
+     * How much authority the role carries, for comparing two people.
+     *
+     * Only the ordering matters, not the numbers. PlatformAdmin sits outside
+     * this entirely — it belongs to no tenant, so it never appears on either
+     * side of a comparison — and is given the lowest rank so that a mistaken
+     * comparison denies rather than permits.
+     */
+    public function rank(): int
+    {
+        return match ($this) {
+            self::Owner => 3,
+            self::Admin => 2,
+            self::Agent => 1,
+            self::PlatformAdmin => 0,
+        };
+    }
+
+    public function outranks(self $other): bool
+    {
+        return $this->rank() > $other->rank();
+    }
 }

@@ -12,9 +12,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
 class UserResource extends JsonResource
 {
     /**
-     * Deliberately thin. This exists so colleagues can be picked from a list;
-     * anything more about a user belongs to the admin area, behind its own
-     * authorization.
+     * Deliberately thin: enough to pick a colleague from a list and, for the
+     * admin screen, to see who they are and whether they can still act.
      *
      * @return array<string, mixed>
      */
@@ -23,7 +22,9 @@ class UserResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
+            'email' => $this->email,
             'role' => $this->role,
+            'deactivated_at' => $this->deactivated_at,
         ];
     }
 }
