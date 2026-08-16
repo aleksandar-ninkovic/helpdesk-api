@@ -21,6 +21,7 @@ class Message extends Model
      */
     protected $fillable = [
         'conversation_id',
+        'source_message_id',
         'visibility',
         'body_text',
         'body_html',

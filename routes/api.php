@@ -2,16 +2,27 @@
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\ConversationController;
+use App\Http\Controllers\InboundMailController;
 use App\Http\Controllers\InboxController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\TenantController;
 use App\Http\Controllers\TenantProvisioningController;
 use App\Http\Controllers\UserController;
+use App\Http\Middleware\VerifyInboundMailSecret;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/tenant', [TenantController::class, 'show']);
+
+/*
+ * Inbound mail. Necessarily on the central domain and unauthenticated: a
+ * provider posts every tenant's mail to one URL and knows nothing about
+ * subdomains, so the tenant is discovered from the recipient address inside
+ * the job. Guarded by a shared secret instead of a session.
+ */
+Route::post('/mail/inbound', [InboundMailController::class, 'store'])
+    ->middleware(VerifyInboundMailSecret::class);
 Route::post('/login', [AuthenticatedSessionController::class, 'store']);
 
 /*
@@ -45,7 +56,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/inboxes/{inbox}', [InboxController::class, 'destroy']);
 
     Route::get('/conversations', [ConversationController::class, 'index']);
-    Route::post('/conversations', [ConversationController::class, 'store']);
     Route::get('/conversations/{conversation}', [ConversationController::class, 'show']);
     Route::patch('/conversations/{conversation}', [ConversationController::class, 'update']);
     Route::post('/conversations/{conversation}/messages', [MessageController::class, 'store']);

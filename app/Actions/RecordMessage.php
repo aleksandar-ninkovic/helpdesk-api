@@ -41,11 +41,16 @@ class RecordMessage
         string $body,
         MessageVisibility $visibility = MessageVisibility::Public,
         ?array $channelMetadata = null,
+        /** The email Message-ID, when this came from mail. Threading keys on it. */
+        ?string $sourceMessageId = null,
+        ?string $bodyHtml = null,
     ): Message {
         $message = Message::make([
             'body_text' => $body,
+            'body_html' => $bodyHtml,
             'visibility' => $visibility,
             'channel_metadata' => $channelMetadata,
+            'source_message_id' => $sourceMessageId,
         ]);
 
         $message->conversation()->associate($conversation);

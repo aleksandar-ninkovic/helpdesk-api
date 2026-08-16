@@ -1,0 +1,13 @@
+From: Ana Petrovic <ana@example.com>
+To: Acme Support <support@acme.test>
+Subject: Re: Password reset email never arrives
+Message-ID: <ana-002@example.com>
+In-Reply-To: <agent-001@acme.test>
+References: <ana-001@example.com> <agent-001@acme.test>
+Date: Sun, 16 Aug 2026 10:02:00 +0000
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Still nothing, I'm afraid. I checked spam again too.
+
+> Have you tried a password reset?

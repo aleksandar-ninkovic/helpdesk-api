@@ -4,7 +4,6 @@ namespace Tests\Feature\Conversations;
 
 use App\Enums\ConversationStatus;
 use App\Enums\MessageVisibility;
-use App\Models\Contact;
 use App\Models\Conversation;
 use App\Models\Inbox;
 use App\Models\Tenant;
@@ -13,6 +12,11 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\InteractsWithTenants;
 use Tests\TestCase;
 
+/**
+ * Note there is no test here for creating a conversation: that only happens
+ * through mail ingestion now, and is covered in tests/Feature/Mail. This file
+ * is about what an agent does to a conversation that already exists.
+ */
 class ConversationWriteTest extends TestCase
 {
     use InteractsWithTenants, RefreshDatabase;
@@ -28,76 +32,6 @@ class ConversationWriteTest extends TestCase
         ]);
 
         return [$tenant, $admin, $inbox];
-    }
-
-    public function test_creating_a_conversation_creates_the_contact_and_first_message(): void
-    {
-        [$tenant, $admin, $inbox] = $this->tenantWithAdmin();
-
-        $this->actingAs($admin)
-            ->postJson($this->urlFor($tenant, '/api/conversations'), [
-                'inbox_id' => $inbox->id,
-                'contact_email' => 'someone@example.com',
-                'contact_name' => 'Someone',
-                'subject' => 'Cannot log in',
-                'body' => 'I have forgotten my password.',
-            ])
-            ->assertCreated()
-            ->assertJsonPath('data.subject', 'Cannot log in')
-            ->assertJsonPath('data.contact.email', 'someone@example.com');
-
-        $this->assertDatabaseHas('contacts', [
-            'email' => 'someone@example.com',
-            'tenant_id' => $tenant->id,
-        ]);
-
-        // Inbound, so the contact wrote it — not the agent making the request.
-        $conversation = Conversation::acrossAllTenants()->latest('id')->first();
-        $message = $conversation->messages()->withoutGlobalScopes()->sole();
-        $this->assertSame('contact', $message->getRawOriginal('author_type'));
-    }
-
-    public function test_a_second_conversation_reuses_an_existing_contact(): void
-    {
-        [$tenant, $admin, $inbox] = $this->tenantWithAdmin();
-
-        $payload = [
-            'inbox_id' => $inbox->id,
-            'contact_email' => 'repeat@example.com',
-            'body' => 'First.',
-        ];
-
-        $this->actingAs($admin)
-            ->postJson($this->urlFor($tenant, '/api/conversations'), $payload)
-            ->assertCreated();
-
-        $this->actingAs($admin)
-            ->postJson($this->urlFor($tenant, '/api/conversations'), [...$payload, 'body' => 'Second.'])
-            ->assertCreated();
-
-        $this->assertSame(
-            1,
-            Contact::acrossAllTenants()->where('email', 'repeat@example.com')->count()
-        );
-    }
-
-    public function test_an_inbox_from_another_tenant_is_rejected_by_validation(): void
-    {
-        [$tenant, $admin] = $this->tenantWithAdmin();
-
-        $otherTenant = Tenant::factory()->create(['slug' => 'globex']);
-        $foreignInbox = $this->asTenant($otherTenant, fn () => Inbox::factory()->create());
-
-        // The exists rule runs outside TenantScope, so this is the assertion
-        // that its explicit tenant_id constraint is doing its job.
-        $this->actingAs($admin)
-            ->postJson($this->urlFor($tenant, '/api/conversations'), [
-                'inbox_id' => $foreignInbox->id,
-                'contact_email' => 'someone@example.com',
-                'body' => 'Hello.',
-            ])
-            ->assertStatus(422)
-            ->assertJsonValidationErrors(['inbox_id']);
     }
 
     public function test_an_agent_reply_is_public_and_authored_by_the_agent(): void

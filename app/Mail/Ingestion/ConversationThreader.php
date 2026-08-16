@@ -1,0 +1,70 @@
+<?php
+
+namespace App\Mail\Ingestion;
+
+use App\Enums\ConversationStatus;
+use App\Models\Contact;
+use App\Models\Conversation;
+use App\Models\Inbox;
+use App\Models\Message;
+
+/**
+ * Decides whether an inbound email continues a conversation or starts one.
+ *
+ * Strictly by header: the ids in In-Reply-To and References are matched
+ * against messages already stored. No subject or sender guessing.
+ *
+ * That's a deliberate bias. A client that mangles headers will split a thread,
+ * which an agent can see and understand. Guessing on subject would sometimes
+ * merge two unrelated conversations from the same person, which they'd have no
+ * way to undo. Wrong in the recoverable direction.
+ *
+ * Runs inside the tenant's context, so every query here is scoped and a
+ * reference to another tenant's message simply doesn't match.
+ */
+class ConversationThreader
+{
+    public function resolve(ParsedEmail $email, Inbox $inbox, Contact $contact): Conversation
+    {
+        $parent = $this->parentConversation($email);
+
+        // A reply pulls its conversation back into the queue — unless it was
+        // closed, which is the one status meaning "this is finished". Replying
+        // to a closed thread starts a new conversation rather than resurrecting
+        // it, so an ancient thread can't come back to life because someone
+        // replied to an old email.
+        if ($parent !== null && $parent->status->reopensOnReply()) {
+            if ($parent->status !== ConversationStatus::Open) {
+                $parent->update(['status' => ConversationStatus::Open]);
+            }
+
+            return $parent;
+        }
+
+        return Conversation::create([
+            'inbox_id' => $inbox->id,
+            'contact_id' => $contact->id,
+            'subject' => $email->subject,
+            'status' => ConversationStatus::Open,
+        ]);
+    }
+
+    private function parentConversation(ParsedEmail $email): ?Conversation
+    {
+        if ($email->references === []) {
+            return null;
+        }
+
+        // The parser orders these nearest-ancestor first. FIELD() preserves
+        // that order, so when a reply references a whole chain we happen to
+        // hold several messages from, the closest one wins.
+        $placeholders = implode(',', array_fill(0, count($email->references), '?'));
+
+        $message = Message::query()
+            ->whereIn('source_message_id', $email->references)
+            ->orderByRaw("FIELD(source_message_id, {$placeholders})", $email->references)
+            ->first();
+
+        return $message?->conversation;
+    }
+}
