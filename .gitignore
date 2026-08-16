@@ -23,3 +23,7 @@ yarn-error.log
 /.zed
 
 /docker/nginx/certs/*.pem
+
+# Personal notes live outside the repo (see ~/work/2026/helpdesk-notes).
+# This only guards against a stray docs/ folder being committed by accident.
+/docs/
