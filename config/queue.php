@@ -91,6 +91,24 @@ return [
              */
             'lazy' => true,
 
+            /*
+             * Hold dispatches until the surrounding database transaction
+             * commits.
+             *
+             * RabbitMQ is not part of a MySQL transaction, so without this a
+             * job is published the moment it's dispatched — including from
+             * inside an open transaction. A worker can then pick it up and
+             * query for rows that haven't been committed yet, or that never
+             * will be. Rolling a transaction back demonstrably left two jobs
+             * queued for a message row that did not exist.
+             *
+             * Opt-out rather than opt-in, for the same reason as the tenant
+             * propagation in QueueTenancy: a job dispatched inside a
+             * transaction by someone who never thought about it is still
+             * correct.
+             */
+            'after_commit' => true,
+
             'hosts' => [
                 [
                     'host' => env('RABBITMQ_HOST', 'rabbitmq'),

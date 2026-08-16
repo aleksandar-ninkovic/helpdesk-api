@@ -12,11 +12,23 @@ use App\Models\User;
 /**
  * The one way a message enters a conversation: writes it, then announces it.
  *
- * Deliberately not a model event on Message::created. Seeding creates messages
- * too, and seeding a demo tenant must not send anyone mail — so the announcement
- * belongs to the application layer, where the callers are the ones that
- * represent something actually happening. Moving this into the model would look
- * tidier and would start emailing people during `migrate:fresh --seed`.
+ * Deliberately not a model event on Message::created, for three reasons that
+ * outlive local development:
+ *
+ *  - Test factories. Message::factory()->create() appears throughout the suite,
+ *    and under a model event each one would dispatch jobs that the sync driver
+ *    then actually runs — notifications sent during tests about something else.
+ *  - The direction of the failure. Forgetting to call this means an event
+ *    silently doesn't fire, which shows up in tests and does nothing in the
+ *    world. A model hook plus suppression in factories and seeders fails the
+ *    other way: forget to suppress and real mail reaches real people.
+ *  - A row insert is not a domain event. Imports, backfills and corrections
+ *    create rows without anything having been received — and mail ingestion
+ *    will do exactly that, since a retried webhook must not re-notify everyone.
+ *
+ * Contrast with Message::booted(), which maintains last_message_at: that is an
+ * invariant of the data, true on every write path, with no effect outside the
+ * database. Model events for invariants, actions for announcements.
  *
  * Mail ingestion will call this too, which is the point of it being an object
  * rather than a private method on a controller.
