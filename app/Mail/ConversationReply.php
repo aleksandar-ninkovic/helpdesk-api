@@ -1,0 +1,85 @@
+<?php
+
+namespace App\Mail;
+
+use App\Mail\Ingestion\ReplyAddress;
+use App\Models\Conversation;
+use App\Models\Message;
+use Illuminate\Bus\Queueable;
+use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Address;
+use Illuminate\Mail\Mailables\Content;
+use Illuminate\Mail\Mailables\Envelope;
+use Illuminate\Mail\Mailables\Headers;
+use Illuminate\Queue\SerializesModels;
+
+/**
+ * An agent's reply, as the contact receives it.
+ *
+ * The headers are the substance here, not the body. They're what makes the
+ * conversation hold together in the contact's mail client, and what makes
+ * their reply findable when it comes back.
+ */
+class ConversationReply extends Mailable
+{
+    use Queueable, SerializesModels;
+
+    public function __construct(
+        public Conversation $conversation,
+        public Message $message,
+        /** Ours, already stored on the message so an inbound reply can match it. */
+        public string $messageId,
+        /** The contact's last message, so their client nests our reply under it. */
+        public ?string $inReplyTo,
+    ) {}
+
+    public function envelope(): Envelope
+    {
+        $inbox = $this->conversation->inbox;
+
+        return new Envelope(
+            // From the inbox, so it reads as coming from the team rather than
+            // from whichever agent happened to pick it up.
+            from: new Address($inbox->address, $inbox->name),
+            // But replies come back tagged, so we know the conversation without
+            // depending on the contact's client preserving headers.
+            replyTo: [new Address(ReplyAddress::for($inbox, $this->conversation))],
+            subject: $this->threadSubject(),
+        );
+    }
+
+    public function content(): Content
+    {
+        return new Content(
+            text: 'mail.conversation-reply',
+            with: ['body' => $this->message->body_text],
+        );
+    }
+
+    public function headers(): Headers
+    {
+        return new Headers(
+            messageId: $this->messageId,
+            // References carries the same id as In-Reply-To here rather than
+            // the whole ancestry: clients thread on either, and the full chain
+            // would mean loading every message just to build a header.
+            references: array_filter([$this->inReplyTo]),
+            // In-Reply-To has no field on the Headers DTO, so it goes through
+            // the arbitrary-header map. Worth the awkwardness: it names the
+            // direct parent, which is the signal our own parser reads first —
+            // sending mail we couldn't thread ourselves would be odd.
+            text: $this->inReplyTo === null ? [] : ['In-Reply-To' => "<{$this->inReplyTo}>"],
+        );
+    }
+
+    /**
+     * Prefixed once, not once per reply — "Re: Re: Re:" is what happens when
+     * every party adds their own.
+     */
+    private function threadSubject(): string
+    {
+        $subject = $this->conversation->subject ?? 'Your conversation';
+
+        return str_starts_with(strtolower($subject), 're:') ? $subject : "Re: {$subject}";
+    }
+}

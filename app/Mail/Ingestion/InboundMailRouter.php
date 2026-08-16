@@ -31,8 +31,13 @@ class InboundMailRouter
             return null;
         }
 
+        // Recipients may be tagged with a conversation (support+c5@…), so
+        // match on the address with any tag removed. The tag itself is read
+        // later by the threader, from the same untouched recipient list.
+        $addresses = array_map(ReplyAddress::untag(...), $email->recipients);
+
         return Inbox::acrossAllTenants()
-            ->whereIn('address', $email->recipients)
+            ->whereIn('address', $addresses)
             ->with('tenant')
             ->first();
     }

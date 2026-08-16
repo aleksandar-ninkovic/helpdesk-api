@@ -36,6 +36,7 @@ class Message extends Model
         return [
             'visibility' => MessageVisibility::class,
             'channel_metadata' => 'array',
+            'delivered_at' => 'datetime',
         ];
     }
 

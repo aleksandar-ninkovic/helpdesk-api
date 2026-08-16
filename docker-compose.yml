@@ -65,6 +65,20 @@ services:
     networks:
       - helpdesk
 
+  mailpit:
+    image: axllent/mailpit:v1.30
+    container_name: helpdesk-mailpit
+    restart: unless-stopped
+    ports:
+      # 1025 is SMTP, which the app sends to; 8025 is the web UI, where the
+      # actual message — headers included — can be read. Threading headers are
+      # the part most likely to be subtly wrong, and a log file is a poor place
+      # to check them.
+      - "1025:1025"
+      - "8025:8025"
+    networks:
+      - helpdesk
+
   worker:
     build:
       context: .

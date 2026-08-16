@@ -28,6 +28,9 @@ class MessageResource extends JsonResource
                 'kind' => $this->author instanceof Contact ? 'contact' : 'agent',
                 'name' => $this->author->name,
             ]),
+            // Null on inbound messages, which we never sent.
+            'delivered_at' => $this->delivered_at,
+            'delivery_error' => $this->delivery_error,
             'created_at' => $this->created_at,
         ];
     }

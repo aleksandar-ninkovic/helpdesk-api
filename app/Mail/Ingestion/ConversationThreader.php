@@ -51,6 +51,25 @@ class ConversationThreader
 
     private function parentConversation(ParsedEmail $email): ?Conversation
     {
+        // A tagged reply address names its conversation outright, so it beats
+        // the header chain — headers are what a client might have mangled,
+        // whereas the tag came back exactly as we sent it.
+        //
+        // Still resolved through a scoped query: this runs inside the tenant
+        // the recipient address resolved to, so a guessed or stale tag naming
+        // another tenant's conversation simply finds nothing.
+        foreach ($email->recipients as $recipient) {
+            $id = ReplyAddress::conversationId($recipient);
+
+            if ($id !== null) {
+                $tagged = Conversation::find($id);
+
+                if ($tagged !== null) {
+                    return $tagged;
+                }
+            }
+        }
+
         if ($email->references === []) {
             return null;
         }
