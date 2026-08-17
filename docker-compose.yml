@@ -113,6 +113,49 @@ services:
     networks:
       - helpdesk
 
+  opensearch:
+    image: opensearchproject/opensearch:2.19.1
+    container_name: helpdesk-opensearch
+    restart: unless-stopped
+    environment:
+      # Single node: no replicas to allocate, so the cluster reaches green
+      # instead of sitting yellow forever on one machine.
+      discovery.type: single-node
+      # A write to a non-existent index would otherwise create it, guessing
+      # the mapping from whichever document arrived first — which is how this
+      # index first appeared, mis-mapped, from a stray test write. Refusing
+      # makes that a loud error instead of a silently wrong index. The "+.*"
+      # keeps the cluster's own dot-prefixed indices working.
+      action.auto_create_index: "+.*,-*"
+      # The image is sized for production. A development index of a few
+      # thousand messages needs a fraction of that, and the JVM will happily
+      # reserve whatever it is given.
+      OPENSEARCH_JAVA_OPTS: "-Xms512m -Xmx512m"
+      # Off locally so the client can speak plain HTTP without certificates
+      # and an admin password. Must not be carried into a deployed setup.
+      DISABLE_SECURITY_PLUGIN: "true"
+      # Neither is used here, and both are expensive to have running.
+      plugins.ml_commons.only_run_on_ml_node: "false"
+      # Query insights writes top_queries-* indices with a replica each, which
+      # can never be allocated on one node — leaving the cluster permanently
+      # yellow and a real problem indistinguishable from this one.
+      search.insights.top_queries.exporter.type: "none"
+      search.insights.top_queries.latency.enabled: "false"
+      DISABLE_INSTALL_DEMO_CONFIG: "true"
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+      nofile:
+        soft: 65536
+        hard: 65536
+    ports:
+      - "9200:9200"
+    volumes:
+      - opensearch-data:/usr/share/opensearch/data
+    networks:
+      - helpdesk
+
 networks:
   helpdesk:
     driver: bridge
@@ -121,3 +164,4 @@ volumes:
   mariadb-data:
   redis-data:
   rabbitmq-data:
+  opensearch-data:

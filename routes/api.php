@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\ConversationController;
+use App\Http\Controllers\ConversationSearchController;
 use App\Http\Controllers\InboundMailController;
 use App\Http\Controllers\InboxController;
 use App\Http\Controllers\InvitationController;
@@ -55,6 +56,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::patch('/inboxes/{inbox}', [InboxController::class, 'update']);
     Route::delete('/inboxes/{inbox}', [InboxController::class, 'destroy']);
 
+    // Before the {conversation} route so 'search' isn't taken for an id.
+    Route::get('/conversations/search', ConversationSearchController::class);
     Route::get('/conversations', [ConversationController::class, 'index']);
     Route::get('/conversations/{conversation}', [ConversationController::class, 'show']);
     Route::patch('/conversations/{conversation}', [ConversationController::class, 'update']);

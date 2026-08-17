@@ -23,6 +23,9 @@ class ConversationResource extends JsonResource
             'priority' => $this->priority,
             'last_message_at' => $this->last_message_at,
             'created_at' => $this->created_at,
+            // Only present on search results, where it carries the matching
+            // fragment with the matched terms marked up.
+            'search_snippet' => $this->whenNotNull($this->search_snippet),
             'inbox' => InboxResource::make($this->whenLoaded('inbox')),
             'contact' => ContactResource::make($this->whenLoaded('contact')),
             'assignee' => $this->whenLoaded('assignee', fn () => [
