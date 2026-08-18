@@ -44,6 +44,18 @@ class RecordMessage
         /** The email Message-ID, when this came from mail. Threading keys on it. */
         ?string $sourceMessageId = null,
         ?string $bodyHtml = null,
+        /**
+         * Runs with the saved message, before the event goes out.
+         *
+         * Attachments have to exist by the time MessageRecorded is dispatched:
+         * SendOutboundReply reads the message to build the email, and a reply
+         * that left before its files were stored would arrive without them.
+         * Doing it here rather than after the call makes that ordering a
+         * property of this action instead of something every caller has to
+         * remember — and independent of whether the queue happens to be
+         * configured to hold dispatches until the transaction commits.
+         */
+        ?callable $then = null,
     ): Message {
         $message = Message::make([
             'body_text' => $body,
@@ -56,6 +68,10 @@ class RecordMessage
         $message->conversation()->associate($conversation);
         $message->author()->associate($author);
         $message->save();
+
+        if ($then !== null) {
+            $then($message);
+        }
 
         MessageRecorded::dispatch(
             $conversation->tenant_id,

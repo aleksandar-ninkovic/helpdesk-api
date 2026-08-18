@@ -6,6 +6,7 @@ use App\Mail\Ingestion\ReplyAddress;
 use App\Models\Conversation;
 use App\Models\Message;
 use Illuminate\Bus\Queueable;
+use Illuminate\Mail\Attachment;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Content;
@@ -70,6 +71,26 @@ class ConversationReply extends Mailable
             // sending mail we couldn't thread ourselves would be odd.
             text: $this->inReplyTo === null ? [] : ['In-Reply-To' => "<{$this->inReplyTo}>"],
         );
+    }
+
+    /**
+     * Files the agent attached, carried out with the reply.
+     *
+     * Streamed from storage rather than read into memory: several files near
+     * the size limit would otherwise be held in full, in a queue worker, at
+     * the same time as whatever else it is running.
+     *
+     * @return list<Attachment>
+     */
+    public function attachments(): array
+    {
+        return $this->message->attachments
+            ->reject->isInline()
+            ->map(fn ($file) => Attachment::fromStorageDisk($file->disk, $file->path)
+                ->as($file->filename)
+                ->withMime($file->mime_type ?? 'application/octet-stream'))
+            ->values()
+            ->all();
     }
 
     /**

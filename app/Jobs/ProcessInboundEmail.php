@@ -86,16 +86,17 @@ class ProcessInboundEmail implements ShouldQueue
 
             $conversation = $threader->resolve($email, $inbox, $contact);
 
-            $message = $record(
+            $record(
                 conversation: $conversation,
                 author: $contact,
                 body: $email->bodyText,
                 sourceMessageId: $email->messageId,
                 channelMetadata: $email->channelMetadata(),
                 bodyHtml: $email->bodyHtml,
+                // Stored before the event goes out, so nothing downstream can
+                // observe a message whose files haven't arrived yet.
+                then: fn (Message $message) => $this->storeAttachments($attachments, $message, $email),
             );
-
-            $this->storeAttachments($attachments, $message, $email);
         });
 
         if ($this->inbound->fresh()->status !== InboundEmail::STATUS_DUPLICATE) {

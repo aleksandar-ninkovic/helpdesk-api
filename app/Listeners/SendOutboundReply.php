@@ -34,7 +34,8 @@ class SendOutboundReply implements ShouldQueue
         }
 
         $conversation = Conversation::with(['inbox', 'contact'])->find($event->conversationId);
-        $message = Message::find($event->messageId);
+        // Eager-loaded because the Mailable turns them into mail parts.
+        $message = Message::with('attachments')->find($event->messageId);
 
         if ($conversation === null || $message === null || $conversation->contact === null) {
             return;
