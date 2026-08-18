@@ -3,9 +3,11 @@
 namespace App\Jobs;
 
 use App\Actions\RecordMessage;
+use App\Attachments\AttachmentStore;
 use App\Mail\Ingestion\ConversationThreader;
 use App\Mail\Ingestion\EmailParser;
 use App\Mail\Ingestion\InboundMailRouter;
+use App\Mail\Ingestion\ParsedEmail;
 use App\Models\Contact;
 use App\Models\InboundEmail;
 use App\Models\Message;
@@ -15,6 +17,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Log;
 use Throwable;
 
 /**
@@ -41,6 +44,7 @@ class ProcessInboundEmail implements ShouldQueue
         ConversationThreader $threader,
         TenantContext $context,
         RecordMessage $record,
+        AttachmentStore $attachments,
     ): void {
         try {
             $email = $parser->parse($this->inbound->raw);
@@ -65,7 +69,7 @@ class ProcessInboundEmail implements ShouldQueue
 
         $tenant = $inbox->tenant;
 
-        $context->runFor($tenant, function () use ($email, $inbox, $threader, $record) {
+        $context->runFor($tenant, function () use ($email, $inbox, $threader, $record, $attachments) {
             // Redelivery is normal for mail providers, so arriving twice must
             // be a no-op rather than a second conversation. Checked inside the
             // tenant so the uniqueness that matters is per-tenant.
@@ -82,7 +86,7 @@ class ProcessInboundEmail implements ShouldQueue
 
             $conversation = $threader->resolve($email, $inbox, $contact);
 
-            $record(
+            $message = $record(
                 conversation: $conversation,
                 author: $contact,
                 body: $email->bodyText,
@@ -90,10 +94,45 @@ class ProcessInboundEmail implements ShouldQueue
                 channelMetadata: $email->channelMetadata(),
                 bodyHtml: $email->bodyHtml,
             );
+
+            $this->storeAttachments($attachments, $message, $email);
         });
 
         if ($this->inbound->fresh()->status !== InboundEmail::STATUS_DUPLICATE) {
             $this->inbound->markProcessed($tenant);
+        }
+    }
+
+    /**
+     * Files are stored after the message exists, and a failure on one is not
+     * allowed to lose the rest of the mail.
+     *
+     * An oversized or unwritable attachment is recorded against the inbound
+     * row and skipped. Throwing instead would retry the whole email — which
+     * cannot make the file smaller, and would re-record the message text if
+     * the dedupe check ever missed.
+     */
+    private function storeAttachments(AttachmentStore $store, Message $message, ParsedEmail $email): void
+    {
+        foreach ($email->attachments as $attachment) {
+            try {
+                $store->store(
+                    message: $message,
+                    contents: $attachment->contents,
+                    filename: $attachment->filename,
+                    mimeType: $attachment->mimeType,
+                    disposition: $attachment->disposition,
+                    contentId: $attachment->contentId,
+                );
+            } catch (Throwable $e) {
+                Log::warning('Skipped an inbound attachment', [
+                    'inbound_email_id' => $this->inbound->id,
+                    'message_id' => $message->getKey(),
+                    // Never the filename or the bytes: this line ends up in a
+                    // log file, which is a store like any other.
+                    'reason' => $e->getMessage(),
+                ]);
+            }
         }
     }
 

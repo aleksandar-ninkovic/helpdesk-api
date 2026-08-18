@@ -37,6 +37,12 @@ class MessageResource extends JsonResource
                 'kind' => $this->author instanceof Contact ? 'contact' : 'agent',
                 'name' => $this->author->name,
             ]),
+            // Inline parts are excluded: they are the images embedded in an
+            // HTML body, usually a signature logo, and listing them would bury
+            // the document someone actually sent.
+            'attachments' => AttachmentResource::collection(
+                $this->whenLoaded('attachments', fn () => $this->attachments->reject->isInline())
+            ),
             // Null on inbound messages, which we never sent.
             'delivered_at' => $this->delivered_at,
             'delivery_error' => $this->delivery_error,

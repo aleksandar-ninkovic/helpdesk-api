@@ -32,7 +32,44 @@ class EmailParser
             bodyText: $this->readableText($text, $html),
             bodyHtml: $html,
             references: $this->references($message),
+            attachments: $this->attachments($message),
         );
+    }
+
+    /**
+     * @return list<ParsedAttachment>
+     */
+    private function attachments(MimeMessage $message): array
+    {
+        $attachments = [];
+
+        foreach ($message->getAllAttachmentParts() as $part) {
+            $contents = $part->getContent();
+
+            // A part with no content is nothing worth storing, and getContent()
+            // returns null for one the parser couldn't decode.
+            if ($contents === null || $contents === '') {
+                continue;
+            }
+
+            $contentId = $this->normaliseId($part->getContentId());
+
+            // A part is inline when it says so, and also when it carries a
+            // Content-ID — that is what an HTML body refers to for an embedded
+            // image, and those are almost always signature logos rather than
+            // anything the sender meant to attach.
+            $isInline = $part->getContentDisposition() === 'inline' || $contentId !== null;
+
+            $attachments[] = new ParsedAttachment(
+                filename: $part->getFilename() ?? 'attachment',
+                mimeType: $part->getContentType(),
+                contents: $contents,
+                disposition: $isInline ? 'inline' : 'attachment',
+                contentId: $contentId,
+            );
+        }
+
+        return $attachments;
     }
 
     private function fromName(MimeMessage $message): ?string

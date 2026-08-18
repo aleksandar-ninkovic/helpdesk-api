@@ -16,6 +16,7 @@ final readonly class ParsedEmail
      * @param  list<string>  $recipients  every To and Cc address, lowercased
      * @param  list<string>  $references  ids from In-Reply-To and References,
      *                                    most recent first
+     * @param  list<ParsedAttachment>  $attachments
      */
     public function __construct(
         public ?string $messageId,
@@ -26,6 +27,7 @@ final readonly class ParsedEmail
         public string $bodyText,
         public ?string $bodyHtml,
         public array $references,
+        public array $attachments = [],
     ) {}
 
     /**

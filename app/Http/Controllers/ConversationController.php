@@ -32,7 +32,7 @@ class ConversationController extends Controller
             'inbox',
             'contact',
             'assignee',
-            'messages' => fn ($q) => $q->with('author')->oldest(),
+            'messages' => fn ($q) => $q->with(['author', 'attachments'])->oldest(),
         ]);
 
         return ConversationResource::make($conversation);

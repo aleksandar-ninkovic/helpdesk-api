@@ -1,5 +1,11 @@
 * text=auto eol=lf
 
+# Mail fixtures are bytes, not source. RFC 5322 separates lines with CRLF, and
+# normalising that away would mean the suite only ever sees line endings no
+# real mail client sends — the opposite of why these are .eml files rather
+# than hand-built strings.
+*.eml -text
+
 *.blade.php diff=html
 *.css diff=css
 *.html diff=html
