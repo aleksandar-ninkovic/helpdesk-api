@@ -4,6 +4,7 @@ use App\Http\Middleware\EnsureUserBelongsToTenant;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\LogApiRequest;
 use App\Http\Middleware\ResolveTenant;
+use App\Http\Middleware\TouchLastSeen;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -21,6 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->api(append: [
             EnsureUserBelongsToTenant::class,
             EnsureUserIsActive::class,
+            TouchLastSeen::class,
             LogApiRequest::class,
         ]);
 

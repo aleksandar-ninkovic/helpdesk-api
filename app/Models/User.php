@@ -56,6 +56,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'role' => UserRole::class,
             'deactivated_at' => 'datetime',
+            'last_seen_at' => 'datetime',
         ];
     }
 
