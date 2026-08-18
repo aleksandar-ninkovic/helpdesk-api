@@ -106,6 +106,40 @@ class UsageMeteringTest extends TestCase
         $this->assertNotNull($user->fresh()->last_seen_at);
     }
 
+    public function test_the_user_list_exposes_when_someone_was_last_seen(): void
+    {
+        $acme = Tenant::factory()->create(['slug' => 'acme']);
+
+        [$admin, $dormant] = $this->asTenant($acme, fn () => [
+            User::factory()->admin()->create(),
+            User::factory()->create(['last_seen_at' => null]),
+        ]);
+
+        $response = $this->actingAs($admin)
+            ->getJson($this->urlFor($acme, '/api/users'))
+            ->assertOk();
+
+        // An admin deciding whether a seat is worth paying for needs to see
+        // this; it is the first thing the column is useful for, long before
+        // any billing exists.
+        $response->assertJsonPath(
+            'data.'.$this->indexOf($response->json('data'), $dormant->id).'.last_seen_at',
+            null
+        );
+    }
+
+    /** @param array<int, array<string, mixed>> $rows */
+    private function indexOf(array $rows, int $id): int
+    {
+        foreach ($rows as $index => $row) {
+            if ($row['id'] === $id) {
+                return $index;
+            }
+        }
+
+        $this->fail("user {$id} was not in the list");
+    }
+
     public function test_last_seen_is_not_rewritten_on_every_request(): void
     {
         $acme = Tenant::factory()->create(['slug' => 'acme']);
