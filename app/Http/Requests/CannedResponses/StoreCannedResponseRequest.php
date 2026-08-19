@@ -48,7 +48,10 @@ class StoreCannedResponseRequest extends FormRequest
                 ->where('tenant_id', $this->user()->tenant_id)
                 ->when($userId === null, fn ($q) => $q->whereNull('user_id'))
                 ->when($userId !== null, fn ($q) => $q->where('user_id', $userId)))
-            ->ignore($this->route('canned_response')?->getKey());
+            // The route parameter is {cannedResponse}; asking for
+            // 'canned_response' returns null, and ignoring null means the
+            // record collides with itself the moment it is edited.
+            ->ignore($this->route('cannedResponse')?->getKey());
     }
 
     public function messages(): array

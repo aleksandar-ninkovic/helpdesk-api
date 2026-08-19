@@ -244,6 +244,46 @@ class CannedResponseTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_editing_a_response_without_changing_its_shortcode_is_allowed(): void
+    {
+        $agent = $this->agent();
+        $mine = $this->asTenant($this->acme, fn () => CannedResponse::factory()
+            ->ownedBy($agent->id)
+            ->create(['shortcode' => 'refund']));
+
+        // The uniqueness rule has to ignore the record being edited, or every
+        // save collides with the row it is updating — which is exactly what
+        // happened, because the rule looked the route parameter up under the
+        // wrong name and ignored nothing.
+        $this->actingAs($agent)
+            ->patchJson($this->url("/api/canned-responses/{$mine->id}"), [
+                'name' => 'Refined wording',
+                'body' => 'Refunds take five working days.',
+                'shortcode' => 'refund',
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.name', 'Refined wording');
+    }
+
+    public function test_editing_onto_a_shortcode_someone_else_holds_is_still_refused(): void
+    {
+        $agent = $this->agent();
+
+        [$first, $second] = $this->asTenant($this->acme, fn () => [
+            CannedResponse::factory()->ownedBy($agent->id)->create(['shortcode' => 'refund']),
+            CannedResponse::factory()->ownedBy($agent->id)->create(['shortcode' => 'delay']),
+        ]);
+
+        // Ignoring the edited row must not turn the rule off entirely.
+        $this->actingAs($agent)
+            ->patchJson($this->url("/api/canned-responses/{$second->id}"), [
+                'name' => 'Clashing', 'body' => 'Text.', 'shortcode' => 'refund',
+            ])
+            ->assertStatus(422);
+
+        $this->assertSame('refund', $first->fresh()->shortcode);
+    }
+
     public function test_publishing_a_personal_response_needs_the_shared_permission(): void
     {
         $agent = $this->agent();
