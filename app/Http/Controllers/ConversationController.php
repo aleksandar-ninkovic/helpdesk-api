@@ -14,7 +14,7 @@ class ConversationController extends Controller
     {
         $conversations = Conversation::query()
             ->visibleTo($request->user())
-            ->with(['inbox', 'contact', 'assignee'])
+            ->with(['inbox', 'contact', 'assignee', 'tags'])
             ->when($request->integer('inbox_id'), fn ($q, $id) => $q->where('inbox_id', $id))
             ->when($request->string('status')->value(), fn ($q, $s) => $q->where('status', $s))
             ->when($request->integer('assignee_id'), fn ($q, $id) => $q->where('assignee_id', $id))
@@ -32,6 +32,7 @@ class ConversationController extends Controller
             'inbox',
             'contact',
             'assignee',
+            'tags',
             'messages' => fn ($q) => $q->with(['author', 'attachments'])->oldest(),
         ]);
 

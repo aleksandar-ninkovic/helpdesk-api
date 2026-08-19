@@ -26,6 +26,7 @@ class ConversationResource extends JsonResource
             // Only present on search results, where it carries the matching
             // fragment with the matched terms marked up.
             'search_snippet' => $this->whenNotNull($this->search_snippet),
+            'tags' => TagResource::collection($this->whenLoaded('tags')),
             'inbox' => InboxResource::make($this->whenLoaded('inbox')),
             'contact' => ContactResource::make($this->whenLoaded('contact')),
             'assignee' => $this->whenLoaded('assignee', fn () => [
