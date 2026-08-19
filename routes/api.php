@@ -3,6 +3,7 @@
 use App\Http\Controllers\AttachmentController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\BusinessHoursController;
+use App\Http\Controllers\CannedResponseController;
 use App\Http\Controllers\ConversationController;
 use App\Http\Controllers\ConversationSearchController;
 use App\Http\Controllers\InboundMailController;
@@ -49,6 +50,19 @@ Route::middleware('auth:sanctum')->group(function () {
     // Readable by any agent — knowing whether the desk is open is not an
     // administrative question. Changing the hours is, below.
     Route::get('/business-hours', [BusinessHoursController::class, 'show']);
+
+    // Canned responses are an agent's own tool. The policy decides who may
+    // change which — shared ones are the tenant's voice, personal ones are
+    // their author's — so there is no admin-only grouping here.
+    Route::get('/canned-responses', [CannedResponseController::class, 'index']);
+    Route::post('/canned-responses', [CannedResponseController::class, 'store']);
+    Route::patch('/canned-responses/{cannedResponse}', [CannedResponseController::class, 'update']);
+    Route::delete('/canned-responses/{cannedResponse}', [CannedResponseController::class, 'destroy']);
+    Route::post('/canned-responses/{cannedResponse}/promote', [CannedResponseController::class, 'promote']);
+    Route::get(
+        '/conversations/{conversation}/canned-responses/{cannedResponse}',
+        [CannedResponseController::class, 'render']
+    );
 
     // Administration. Each is guarded by its policy rather than by a
     // middleware on the group, because the rules differ per target — see

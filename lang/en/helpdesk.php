@@ -53,6 +53,7 @@ return [
 
     'validation' => [
         'slug' => 'The slug may only contain lowercase letters, numbers and hyphens.',
+        'shortcode' => 'The shortcode may only contain lowercase letters, numbers and hyphens.',
     ],
 
 ];
