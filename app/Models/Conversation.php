@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\ConversationPriority;
 use App\Enums\ConversationStatus;
 use App\Models\Concerns\BelongsToTenant;
+use App\Models\Concerns\HasTags;
 use Database\Factories\ConversationFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -15,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Conversation extends Model
 {
     /** @use HasFactory<ConversationFactory> */
-    use BelongsToTenant, HasFactory;
+    use BelongsToTenant, HasFactory, HasTags;
 
     /**
      * @var list<string>

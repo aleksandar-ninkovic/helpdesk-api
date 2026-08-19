@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\Contact;
+use App\Models\Conversation;
 use App\Models\User;
 use App\Tenancy\QueueTenancy;
 use App\Tenancy\TenantContext;
@@ -30,6 +31,7 @@ class AppServiceProvider extends ServiceProvider
         // morphable throw instead of silently writing an FQCN.
         Relation::enforceMorphMap([
             'contact' => Contact::class,
+            'conversation' => Conversation::class,
             'user' => User::class,
         ]);
 
