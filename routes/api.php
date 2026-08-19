@@ -55,6 +55,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // change which — shared ones are the tenant's voice, personal ones are
     // their author's — so there is no admin-only grouping here.
     Route::get('/canned-responses', [CannedResponseController::class, 'index']);
+    Route::get('/canned-responses/placeholders', [CannedResponseController::class, 'placeholders']);
     Route::post('/canned-responses', [CannedResponseController::class, 'store']);
     Route::patch('/canned-responses/{cannedResponse}', [CannedResponseController::class, 'update']);
     Route::delete('/canned-responses/{cannedResponse}', [CannedResponseController::class, 'destroy']);

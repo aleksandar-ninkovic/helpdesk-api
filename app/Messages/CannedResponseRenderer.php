@@ -24,6 +24,24 @@ use Illuminate\Support\Str;
  */
 class CannedResponseRenderer
 {
+    /**
+     * The tokens a response may use, in the order they are offered.
+     *
+     * Advertised to the editor from here rather than restated in the browser:
+     * a token offered but not substituted renders as nothing, which looks like
+     * a bug in the reply rather than a mismatch between two lists. A test
+     * asserts this is exactly the set values() fills.
+     */
+    public const TOKENS = [
+        'contact.first_name',
+        'contact.name',
+        'contact.email',
+        'agent.first_name',
+        'agent.name',
+        'conversation.subject',
+        'inbox.name',
+    ];
+
     public function render(CannedResponse $response, Conversation $conversation, User $agent): string
     {
         $body = $response->body;

@@ -37,6 +37,17 @@ class CannedResponseController extends Controller
         );
     }
 
+    /**
+     * The placeholders a reply may contain.
+     *
+     * Served rather than duplicated in the editor, so the list agents are
+     * offered cannot drift from the list that actually gets substituted.
+     */
+    public function placeholders(): JsonResponse
+    {
+        return response()->json(['data' => CannedResponseRenderer::TOKENS]);
+    }
+
     public function store(StoreCannedResponseRequest $request): JsonResponse
     {
         ['shared' => $shared, 'attributes' => $attributes] = $request->payload();

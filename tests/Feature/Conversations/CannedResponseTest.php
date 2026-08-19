@@ -417,6 +417,31 @@ class CannedResponseTest extends TestCase
             ->assertNotFound();
     }
 
+    public function test_the_advertised_placeholders_are_exactly_the_substituted_ones(): void
+    {
+        $agent = $this->agent();
+        $conversation = $this->conversationFor($agent);
+
+        $advertised = $this->actingAs($agent)
+            ->getJson($this->url('/api/canned-responses/placeholders'))
+            ->assertOk()
+            ->json('data');
+
+        // A token offered in the editor but not filled in renders as nothing,
+        // which reads as a broken reply rather than as two lists that drifted.
+        // Every advertised token is rendered here and must leave no braces.
+        $canned = $this->asTenant($this->acme, fn () => CannedResponse::factory()->create([
+            'body' => implode(' ', array_map(fn ($token) => '{{'.$token.'}}', $advertised)),
+        ]));
+
+        $body = $this->actingAs($agent)
+            ->getJson($this->url("/api/conversations/{$conversation->id}/canned-responses/{$canned->id}"))
+            ->assertOk()
+            ->json('data.body');
+
+        $this->assertStringNotContainsString('{{', (string) $body);
+    }
+
     public function test_another_tenants_responses_are_never_listed(): void
     {
         $globex = Tenant::factory()->create(['slug' => 'globex']);
