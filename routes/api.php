@@ -10,6 +10,8 @@ use App\Http\Controllers\InboundMailController;
 use App\Http\Controllers\InboxController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\MessageController;
+use App\Http\Controllers\TagController;
+use App\Http\Controllers\TaggingController;
 use App\Http\Controllers\TenantController;
 use App\Http\Controllers\TenantProvisioningController;
 use App\Http\Controllers\UserController;
@@ -54,6 +56,20 @@ Route::middleware('auth:sanctum')->group(function () {
     // Canned responses are an agent's own tool. The policy decides who may
     // change which — shared ones are the tenant's voice, personal ones are
     // their author's — so there is no admin-only grouping here.
+    // Tags. Creating is deliberately open to any agent — the vocabulary is
+    // free-form and merge is what keeps it tidy — while renaming, merging and
+    // deleting are curation and go through the policy.
+    Route::get('/tags', [TagController::class, 'index']);
+    Route::post('/tags', [TagController::class, 'store']);
+    Route::patch('/tags/{tag}', [TagController::class, 'update']);
+    Route::delete('/tags/{tag}', [TagController::class, 'destroy']);
+    Route::post('/tags/{tag}/merge', [TagController::class, 'merge']);
+
+    Route::post('/conversations/{conversation}/tags', [TaggingController::class, 'storeOnConversation']);
+    Route::delete('/conversations/{conversation}/tags/{tag}', [TaggingController::class, 'destroyOnConversation']);
+    Route::post('/contacts/{contact}/tags', [TaggingController::class, 'storeOnContact']);
+    Route::delete('/contacts/{contact}/tags/{tag}', [TaggingController::class, 'destroyOnContact']);
+
     Route::get('/canned-responses', [CannedResponseController::class, 'index']);
     Route::get('/canned-responses/placeholders', [CannedResponseController::class, 'placeholders']);
     Route::post('/canned-responses', [CannedResponseController::class, 'store']);
