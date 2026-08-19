@@ -60,11 +60,14 @@ class InvitationIssued extends Notification implements ShouldQueue
         );
 
         return (new MailMessage)
-            ->subject("You've been invited to {$this->tenantName}")
-            ->greeting('Hello')
-            ->line("You've been invited to join {$this->tenantName} as a {$this->role->value}.")
-            ->action('Accept invitation', $url)
-            ->line('This invitation expires in '.Invitation::LIFETIME_DAYS.' days.')
-            ->line("If you weren't expecting this, you can ignore it.");
+            ->subject(__('helpdesk.invitation.subject', ['tenant' => $this->tenantName]))
+            ->greeting(__('helpdesk.invitation.greeting'))
+            ->line(__('helpdesk.invitation.line', [
+                'tenant' => $this->tenantName,
+                'role' => $this->role->value,
+            ]))
+            ->action(__('helpdesk.invitation.action'), $url)
+            ->line(__('helpdesk.invitation.expiry', ['days' => Invitation::LIFETIME_DAYS]))
+            ->line(__('helpdesk.invitation.unexpected'));
     }
 }

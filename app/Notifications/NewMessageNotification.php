@@ -47,12 +47,12 @@ class NewMessageNotification extends Notification implements ShouldQueue
         $isNote = $this->visibility === MessageVisibility::Internal;
 
         return (new MailMessage)
-            ->subject(($isNote ? '[Note] ' : '').$this->subject)
-            ->greeting('Hello')
-            ->line($isNote
-                ? "{$this->authorName} left an internal note:"
-                : "{$this->authorName} added a message:")
+            ->subject(($isNote ? __('helpdesk.agent.new_message.subject_note_prefix') : '').$this->subject)
+            ->greeting(__('helpdesk.agent.new_message.greeting'))
+            ->line(__($isNote
+                ? 'helpdesk.agent.new_message.note_line'
+                : 'helpdesk.agent.new_message.reply_line', ['name' => $this->authorName]))
             ->line(Str::limit($this->preview, 200))
-            ->action('Open conversation', $url);
+            ->action(__('helpdesk.agent.new_message.action'), $url);
     }
 }

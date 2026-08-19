@@ -99,7 +99,7 @@ class ConversationReply extends Mailable
      */
     private function threadSubject(): string
     {
-        $subject = $this->conversation->subject ?? 'Your conversation';
+        $subject = $this->conversation->subject ?? __('helpdesk.mail.default_subject');
 
         return str_starts_with(strtolower($subject), 're:') ? $subject : "Re: {$subject}";
     }

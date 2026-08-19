@@ -37,7 +37,7 @@ class StoreTenantRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'slug.regex' => 'The slug may only contain lowercase letters, numbers and hyphens.',
+            'slug.regex' => __('helpdesk.validation.slug'),
         ];
     }
 }
