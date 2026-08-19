@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AttachmentController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\BusinessHoursController;
 use App\Http\Controllers\ConversationController;
 use App\Http\Controllers\ConversationSearchController;
 use App\Http\Controllers\InboundMailController;
@@ -45,6 +46,9 @@ Route::middleware('auth:sanctum')->group(function () {
     // Tenant staff.
     Route::get('/inboxes', [InboxController::class, 'index']);
     Route::get('/users', [UserController::class, 'index']);
+    // Readable by any agent — knowing whether the desk is open is not an
+    // administrative question. Changing the hours is, below.
+    Route::get('/business-hours', [BusinessHoursController::class, 'show']);
 
     // Administration. Each is guarded by its policy rather than by a
     // middleware on the group, because the rules differ per target — see
@@ -52,6 +56,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::patch('/users/{user}', [UserController::class, 'update']);
     Route::post('/users/{user}/deactivate', [UserController::class, 'deactivate']);
     Route::post('/users/{user}/reactivate', [UserController::class, 'reactivate']);
+
+    Route::put('/business-hours', [BusinessHoursController::class, 'update']);
 
     Route::post('/inboxes', [InboxController::class, 'store']);
     Route::patch('/inboxes/{inbox}', [InboxController::class, 'update']);

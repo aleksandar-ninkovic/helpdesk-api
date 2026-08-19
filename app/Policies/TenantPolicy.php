@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Models\Tenant;
 use App\Models\User;
 
 /**
@@ -19,5 +20,15 @@ class TenantPolicy
     public function create(User $user): bool
     {
         return $user->isPlatformAdmin();
+    }
+
+    /**
+     * Settings that belong to the tenant as a whole, rather than to one of the
+     * things inside it — business hours today, and whatever else is
+     * tenant-wide later.
+     */
+    public function administer(User $user, Tenant $tenant): bool
+    {
+        return $user->hasFullTenantAccess() && $user->tenant_id === $tenant->getKey();
     }
 }
