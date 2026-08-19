@@ -6,6 +6,10 @@
 # than hand-built strings.
 *.eml -text
 
+# Binary fixtures. Without this git's text=auto could decide a PDF is text and
+# rewrite its line endings, which corrupts the file and its checksum.
+*.pdf binary
+
 *.blade.php diff=html
 *.css diff=css
 *.html diff=html
