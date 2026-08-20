@@ -33,6 +33,7 @@ enum AuditAction: string
     case TagDeleted = 'tag.deleted';
     case TagMerged = 'tag.merged';
     case BusinessHoursUpdated = 'business_hours.updated';
+    case TenantProfileUpdated = 'tenant.profile_updated';
     case CannedResponsePromoted = 'canned_response.promoted';
     case CannedResponseDeleted = 'canned_response.deleted';
 }

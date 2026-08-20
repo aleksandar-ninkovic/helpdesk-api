@@ -18,9 +18,26 @@ class Tenant extends Model
      */
     protected $fillable = [
         'name',
+        'legal_name',
         'slug',
         'timezone',
+        'support_email',
+        'support_phone',
+        'website_url',
+        'address',
     ];
+
+    /**
+     * The name to put in front of customers.
+     *
+     * Falls back to the workspace name, because most tenants will never set
+     * this and "Acme" at the foot of an email is fine — the column exists for
+     * the ones where it is not.
+     */
+    public function publicName(): string
+    {
+        return filled($this->legal_name) ? $this->legal_name : (string) $this->name;
+    }
 
     /**
      * @return HasMany<User, $this>

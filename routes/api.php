@@ -15,6 +15,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TagController;
 use App\Http\Controllers\TaggingController;
 use App\Http\Controllers\TenantController;
+use App\Http\Controllers\TenantProfileController;
 use App\Http\Controllers\TenantProvisioningController;
 use App\Http\Controllers\UserController;
 use App\Http\Middleware\VerifyInboundMailSecret;
@@ -58,6 +59,9 @@ Route::middleware('auth:sanctum')->group(function () {
     // Readable by any agent — knowing whether the desk is open is not an
     // administrative question. Changing the hours is, below.
     Route::get('/business-hours', [BusinessHoursController::class, 'show']);
+    // Same split, same reason: knowing the company's support number is not an
+    // administrative act, publishing a different one is.
+    Route::get('/tenant/profile', [TenantProfileController::class, 'show']);
 
     // Canned responses are an agent's own tool. The policy decides who may
     // change which — shared ones are the tenant's voice, personal ones are
@@ -95,6 +99,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/users/{user}/reactivate', [UserController::class, 'reactivate']);
 
     Route::put('/business-hours', [BusinessHoursController::class, 'update']);
+    Route::put('/tenant/profile', [TenantProfileController::class, 'update']);
 
     // Read-only by design: the table is written by the actions it records, and
     // there is no endpoint that can amend or remove an entry.
