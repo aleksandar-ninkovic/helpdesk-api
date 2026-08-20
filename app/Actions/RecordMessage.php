@@ -4,6 +4,7 @@ namespace App\Actions;
 
 use App\Enums\MessageVisibility;
 use App\Events\MessageRecorded;
+use App\Messages\CannedResponseRenderer;
 use App\Models\Contact;
 use App\Models\Conversation;
 use App\Models\Message;
@@ -35,6 +36,8 @@ use App\Models\User;
  */
 class RecordMessage
 {
+    public function __construct(private readonly CannedResponseRenderer $renderer) {}
+
     public function __invoke(
         Conversation $conversation,
         Contact|User $author,
@@ -58,7 +61,7 @@ class RecordMessage
         ?callable $then = null,
     ): Message {
         $message = Message::make([
-            'body_text' => $body,
+            'body_text' => $this->withSignature($conversation, $author, $body, $visibility),
             'body_html' => $bodyHtml,
             'visibility' => $visibility,
             'channel_metadata' => $channelMetadata,
@@ -85,5 +88,48 @@ class RecordMessage
         );
 
         return $message;
+    }
+
+    /**
+     * Appends the inbox's sign-off to an agent's public reply.
+     *
+     * Applied here rather than by each caller, for the same reason the
+     * attachment callback above runs here: a write path that has to be
+     * remembered is one that eventually isn't. It is also why the signature
+     * ends up *in the stored body* rather than being added on the way out —
+     * the message is the record of what the customer received, and a record
+     * that omits half of what was sent is wrong. It follows that editing an
+     * inbox's signature does not rewrite replies already sent, which is the
+     * correct behaviour rather than a limitation.
+     *
+     * Three things are excluded, each deliberately:
+     *
+     *  - Internal notes. A sign-off on a note to a colleague is noise, and the
+     *    company's phone number is not news to the person who works there.
+     *  - Anything a contact wrote. Ingestion runs through this action too.
+     *  - Inboxes with no signature, which is the ordinary starting state.
+     */
+    private function withSignature(
+        Conversation $conversation,
+        Contact|User $author,
+        string $body,
+        MessageVisibility $visibility,
+    ): string {
+        if (! $author instanceof User || $visibility !== MessageVisibility::Public) {
+            return $body;
+        }
+
+        $signature = $conversation->inbox?->signature;
+
+        if (blank($signature)) {
+            return $body;
+        }
+
+        // Rendered against the same tokens a canned response uses, so
+        // "{{agent.first_name}}, {{tenant.name}}" personalises one template
+        // for everyone who sends through the inbox.
+        $rendered = trim($this->renderer->renderTemplate($signature, $conversation, $author));
+
+        return blank($rendered) ? $body : rtrim($body)."\n\n".$rendered;
     }
 }

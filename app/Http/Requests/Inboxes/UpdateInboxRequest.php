@@ -33,6 +33,9 @@ class UpdateInboxRequest extends FormRequest
                     ->ignore($this->route('inbox')),
             ],
             'channel' => ['sometimes', Rule::enum(Channel::class)],
+            // Nullable so an admin can clear it. Length is generous: a
+            // signature holds an address block, and the tokens expand.
+            'signature' => ['sometimes', 'nullable', 'string', 'max:2000'],
             'member_ids' => ['sometimes', 'array'],
             'member_ids.*' => [
                 Rule::exists('users', 'id')->where('tenant_id', $tenantId),

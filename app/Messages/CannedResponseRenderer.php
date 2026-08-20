@@ -61,8 +61,19 @@ class CannedResponseRenderer
 
     public function render(CannedResponse $response, Conversation $conversation, User $agent): string
     {
-        $body = $response->body;
+        return $this->renderTemplate($response->body, $conversation, $agent);
+    }
 
+    /**
+     * The same substitution against any template string.
+     *
+     * Signatures are stored on the inbox rather than as a CannedResponse, and
+     * both draw on the same tokens — a second implementation would be a second
+     * list to keep in step, which is exactly what the served placeholder list
+     * exists to avoid.
+     */
+    public function renderTemplate(string $body, Conversation $conversation, User $agent): string
+    {
         foreach ($this->values($conversation, $agent) as $token => $value) {
             $body = str_replace('{{'.$token.'}}', $value, $body);
         }

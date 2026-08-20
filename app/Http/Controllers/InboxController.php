@@ -33,7 +33,7 @@ class InboxController extends Controller
     {
         $this->authorize('create', Inbox::class);
 
-        $inbox = Inbox::create($request->safe()->only(['name', 'address', 'channel']));
+        $inbox = Inbox::create($request->safe()->only(['name', 'address', 'channel', 'signature']));
         $inbox->members()->sync($request->input('member_ids', []));
 
         // Membership only. The inbox's own columns still answer what it is;
@@ -54,7 +54,7 @@ class InboxController extends Controller
     {
         $this->authorize('update', $inbox);
 
-        $inbox->update($request->safe()->only(['name', 'address', 'channel']));
+        $inbox->update($request->safe()->only(['name', 'address', 'channel', 'signature']));
 
         // Field names, not their values: one of them is the inbox address, and
         // this table does not keep addresses. Which fields moved is enough to

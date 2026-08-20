@@ -22,6 +22,7 @@ class Inbox extends Model
         'name',
         'channel',
         'address',
+        'signature',
     ];
 
     /**

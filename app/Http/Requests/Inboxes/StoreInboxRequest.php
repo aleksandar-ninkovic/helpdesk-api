@@ -30,6 +30,7 @@ class StoreInboxRequest extends FormRequest
                 // address collide with another's.
                 Rule::unique('inboxes', 'address')->where('tenant_id', $tenantId),
             ],
+            'signature' => ['sometimes', 'nullable', 'string', 'max:2000'],
             'channel' => ['sometimes', Rule::enum(Channel::class)],
             'member_ids' => ['sometimes', 'array'],
             'member_ids.*' => [

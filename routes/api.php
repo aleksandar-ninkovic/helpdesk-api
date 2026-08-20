@@ -12,6 +12,7 @@ use App\Http\Controllers\InboxController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SignaturePreviewController;
 use App\Http\Controllers\TagController;
 use App\Http\Controllers\TaggingController;
 use App\Http\Controllers\TenantController;
@@ -115,6 +116,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/conversations/{conversation}', [ConversationController::class, 'show']);
     Route::patch('/conversations/{conversation}', [ConversationController::class, 'update']);
     Route::post('/conversations/{conversation}/messages', [MessageController::class, 'store']);
+    // What the composer will append, already rendered. Behind the same
+    // authorization as replying, since that is the only thing it is for.
+    Route::get('/conversations/{conversation}/signature', SignaturePreviewController::class);
     Route::get('/attachments/{attachment}', AttachmentController::class);
 
     Route::get('/invitations', [InvitationController::class, 'index']);
