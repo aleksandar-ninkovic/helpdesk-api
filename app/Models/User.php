@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 use Laravel\Sanctum\HasApiTokens;
 use LogicException;
 
@@ -28,7 +29,10 @@ class User extends Authenticatable
     protected $fillable = [
         'tenant_id',
         'name',
+        'first_name',
+        'last_name',
         'email',
+        'phone',
         'password',
         'role',
         'deactivated_at',
@@ -92,6 +96,33 @@ class User extends Authenticatable
     public function isActive(): bool
     {
         return $this->deactivated_at === null;
+    }
+
+    /**
+     * The parts of a name, for the templates that address people by one.
+     *
+     * Both fall back to splitting `name` on the first space rather than
+     * returning nothing, so a person who never filled the fields in still gets
+     * a sensible signature. The columns exist to let someone correct that
+     * guess, not to be the only source of an answer.
+     */
+    public function firstName(): string
+    {
+        return filled($this->first_name)
+            ? $this->first_name
+            : Str::before(trim((string) $this->name), ' ');
+    }
+
+    /** Empty for a person with one name, which is a real thing to be. */
+    public function lastName(): string
+    {
+        if (filled($this->last_name)) {
+            return $this->last_name;
+        }
+
+        $name = trim((string) $this->name);
+
+        return Str::contains($name, ' ') ? Str::after($name, ' ') : '';
     }
 
     /**

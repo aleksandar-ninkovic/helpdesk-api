@@ -11,6 +11,7 @@ use App\Http\Controllers\InboundMailController;
 use App\Http\Controllers\InboxController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\MessageController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TagController;
 use App\Http\Controllers\TaggingController;
 use App\Http\Controllers\TenantController;
@@ -46,6 +47,10 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy']);
+
+    // Your own details. No {user} in the path: the subject is the session, so
+    // there is nobody else this could be pointed at.
+    Route::patch('/profile', [ProfileController::class, 'update']);
 
     // Tenant staff.
     Route::get('/inboxes', [InboxController::class, 'index']);

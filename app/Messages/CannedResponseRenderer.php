@@ -31,6 +31,13 @@ class CannedResponseRenderer
      * a token offered but not substituted renders as nothing, which looks like
      * a bug in the reply rather than a mismatch between two lists. A test
      * asserts this is exactly the set values() fills.
+     *
+     * There is no agent phone token, and this is not an oversight. `users.phone`
+     * is there so colleagues can reach each other; these templates are rendered
+     * into mail a customer reads, so a token here would put someone's private
+     * number in front of strangers. A test asserts its absence. The tenant's
+     * own support number is a different thing entirely — organisational rather
+     * than personal — and is published deliberately.
      */
     public const TOKENS = [
         'contact.first_name',

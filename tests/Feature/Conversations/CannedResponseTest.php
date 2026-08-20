@@ -442,6 +442,37 @@ class CannedResponseTest extends TestCase
         $this->assertStringNotContainsString('{{', (string) $body);
     }
 
+    public function test_no_token_exposes_an_agents_phone_number(): void
+    {
+        $agent = $this->agent();
+        $agent->update(['phone' => '+381 60 123 4567']);
+
+        $conversation = $this->conversationFor($agent);
+
+        // users.phone is for colleagues reaching each other. These templates
+        // are rendered into mail a customer reads, so the whitelist is where
+        // that intent is enforced — this asserts nobody adds the token later
+        // "for completeness". Both halves are checked: that no such token is
+        // advertised, and that writing one by hand fills nothing.
+        $advertised = $this->actingAs($agent)
+            ->getJson($this->url('/api/canned-responses/placeholders'))
+            ->assertOk()
+            ->json('data');
+
+        foreach ($advertised as $token) {
+            $this->assertStringNotContainsString('phone', $token);
+        }
+
+        $canned = $this->asTenant($this->acme, fn () => CannedResponse::factory()->create([
+            'body' => 'Call me on {{agent.phone}}.',
+        ]));
+
+        $this->actingAs($agent)
+            ->getJson($this->url("/api/conversations/{$conversation->id}/canned-responses/{$canned->id}"))
+            ->assertOk()
+            ->assertJsonPath('data.body', 'Call me on .');
+    }
+
     public function test_another_tenants_responses_are_never_listed(): void
     {
         $globex = Tenant::factory()->create(['slug' => 'globex']);

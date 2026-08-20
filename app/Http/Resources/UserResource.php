@@ -22,7 +22,13 @@ class UserResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
+            'first_name' => $this->first_name,
+            'last_name' => $this->last_name,
             'email' => $this->email,
+            // Colleagues only. This is here so staff can reach each other, and
+            // it is why the token list a customer-facing template draws from
+            // has no agent phone in it.
+            'phone' => $this->phone,
             'role' => $this->role,
             'deactivated_at' => $this->deactivated_at,
             // Coarse by design — maintained to a five-minute window, so it
