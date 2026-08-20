@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AuditAction;
 use App\Enums\UserRole;
 use App\Http\Requests\Invitations\AcceptInvitationRequest;
 use App\Http\Requests\Invitations\StoreInvitationRequest;
 use App\Http\Resources\InvitationResource;
+use App\Models\AuditLog;
 use App\Models\Invitation;
 use App\Models\User;
 use App\Notifications\InvitationIssued;
@@ -38,6 +40,13 @@ class InvitationController extends Controller
             $request->user(),
         );
 
+        // The role, not the address: who was invited is answerable from the
+        // invitation row while it exists, and is personal data this table is
+        // not allowed to keep once it doesn't.
+        AuditLog::record(AuditAction::InvitationIssued, $invitation, [
+            'role' => $invitation->role->value,
+        ]);
+
         Notification::route('mail', $invitation->email)
             ->notify(InvitationIssued::for($invitation, $token));
 
@@ -51,6 +60,13 @@ class InvitationController extends Controller
         $this->authorize('delete', $invitation);
 
         $invitation->delete();
+
+        // After the delete, so a failed one records nothing. The in-memory
+        // model still carries its key, which is the whole point of the entry:
+        // a revoked invitation leaves nothing behind but its absence.
+        AuditLog::record(AuditAction::InvitationRevoked, $invitation, [
+            'role' => $invitation->role->value,
+        ]);
 
         return response()->noContent();
     }
@@ -96,6 +112,14 @@ class InvitationController extends Controller
 
         Auth::login($user);
         $request->session()->regenerate();
+
+        // The actor is the person who accepted, passed explicitly rather than
+        // left to the default: this reads correctly whether or not the login
+        // above stays where it is.
+        AuditLog::record(AuditAction::InvitationAccepted, $invitation, [
+            'user_id' => $user->getKey(),
+            'role' => $invitation->role->value,
+        ], actor: $user);
 
         return response()->json($user, 201);
     }

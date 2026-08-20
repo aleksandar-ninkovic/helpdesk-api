@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Actions\MergeTags;
+use App\Enums\AuditAction;
 use App\Http\Requests\Tags\MergeTagRequest;
 use App\Http\Requests\Tags\StoreTagRequest;
 use App\Http\Resources\TagResource;
+use App\Models\AuditLog;
 use App\Models\Tag;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -50,10 +52,17 @@ class TagController extends Controller
     {
         $this->authorize('delete', $tag);
 
+        // Counted before the delete, because the cascade is about to make it
+        // unanswerable — and how much was unapplied is the part of this a
+        // tenant would query afterwards.
+        $taggings = $tag->taggables()->count();
+
         // The pivot cascades, so this unapplies it everywhere. Deliberate:
         // a tag nobody can apply and nothing carries is not worth keeping,
         // and merge is the option for anyone who wants the taggings kept.
         $tag->delete();
+
+        AuditLog::record(AuditAction::TagDeleted, $tag, ['taggings' => $taggings]);
 
         return response()->json(status: 204);
     }
@@ -64,7 +73,16 @@ class TagController extends Controller
 
         $winner = Tag::findOrFail($request->integer('into'));
 
+        $moved = $tag->taggables()->count();
+
         $merge($tag, $winner);
+
+        // The subject is the tag that survived, since that is the row someone
+        // will be looking at when they wonder where the other one went.
+        AuditLog::record(AuditAction::TagMerged, $winner, [
+            'merged_id' => $tag->getKey(),
+            'taggings' => $moved,
+        ]);
 
         return TagResource::make($winner->loadCount('taggables'));
     }

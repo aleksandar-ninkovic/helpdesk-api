@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AuditAction;
 use App\Http\Requests\BusinessHours\UpdateBusinessHoursRequest;
+use App\Models\AuditLog;
 use App\Models\BusinessHour;
 use App\Tenancy\TenantContext;
 use Illuminate\Http\JsonResponse;
@@ -44,6 +46,14 @@ class BusinessHoursController extends Controller
                 ]);
             }
         });
+
+        // Recorded after the transaction commits, so a rolled-back edit leaves
+        // no entry claiming it happened. The subject is the tenant, because the
+        // schedule is a tenant setting rather than a row anyone points at.
+        AuditLog::record(AuditAction::BusinessHoursUpdated, $tenant, [
+            'timezone' => $tenant->timezone,
+            'intervals' => count($request->array('hours')),
+        ]);
 
         return response()->json(['data' => $this->payload($tenants)]);
     }

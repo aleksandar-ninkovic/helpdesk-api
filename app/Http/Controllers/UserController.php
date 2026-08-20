@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AuditAction;
 use App\Enums\UserRole;
 use App\Http\Requests\Users\UpdateUserRequest;
 use App\Http\Resources\UserResource;
+use App\Models\AuditLog;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -41,7 +43,16 @@ class UserController extends Controller
 
         $this->authorize('assignRole', [$user, $role]);
 
+        // Read before the write: the old role is the half of this that the
+        // row itself will no longer be able to tell you afterwards.
+        $from = $user->role;
+
         $user->update(['role' => $role]);
+
+        AuditLog::record(AuditAction::UserRoleChanged, $user, [
+            'from' => $from->value,
+            'to' => $role->value,
+        ]);
 
         return UserResource::make($user);
     }
@@ -52,6 +63,8 @@ class UserController extends Controller
 
         $user->update(['deactivated_at' => now()]);
 
+        AuditLog::record(AuditAction::UserDeactivated, $user);
+
         return UserResource::make($user);
     }
 
@@ -60,6 +73,8 @@ class UserController extends Controller
         $this->authorize('reactivate', $user);
 
         $user->update(['deactivated_at' => null]);
+
+        AuditLog::record(AuditAction::UserReactivated, $user);
 
         return UserResource::make($user);
     }

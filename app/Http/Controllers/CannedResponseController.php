@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AuditAction;
 use App\Http\Requests\CannedResponses\StoreCannedResponseRequest;
 use App\Http\Resources\CannedResponseResource;
 use App\Messages\CannedResponseRenderer;
+use App\Models\AuditLog;
 use App\Models\CannedResponse;
 use App\Models\Conversation;
 use Illuminate\Http\JsonResponse;
@@ -81,7 +83,15 @@ class CannedResponseController extends Controller
     {
         $this->authorize('delete', $cannedResponse);
 
+        // Whether it was shared decides whether this affected the whole tenant
+        // or only its author, and the row is about to stop being able to say.
+        $wasShared = $cannedResponse->user_id === null;
+
         $cannedResponse->delete();
+
+        AuditLog::record(AuditAction::CannedResponseDeleted, $cannedResponse, [
+            'shared' => $wasShared,
+        ]);
 
         return response()->json(status: 204);
     }
@@ -97,7 +107,13 @@ class CannedResponseController extends Controller
     {
         $this->authorize('promote', $cannedResponse);
 
+        $author = $cannedResponse->user_id;
+
         $cannedResponse->update(['user_id' => null]);
+
+        AuditLog::record(AuditAction::CannedResponsePromoted, $cannedResponse, [
+            'promoted_from' => $author,
+        ]);
 
         return CannedResponseResource::make($cannedResponse->fresh()->load('owner'));
     }

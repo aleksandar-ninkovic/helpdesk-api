@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AttachmentController;
+use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\BusinessHoursController;
 use App\Http\Controllers\CannedResponseController;
@@ -89,6 +90,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/users/{user}/reactivate', [UserController::class, 'reactivate']);
 
     Route::put('/business-hours', [BusinessHoursController::class, 'update']);
+
+    // Read-only by design: the table is written by the actions it records, and
+    // there is no endpoint that can amend or remove an entry.
+    Route::get('/audit-log', [AuditLogController::class, 'index']);
 
     Route::post('/inboxes', [InboxController::class, 'store']);
     Route::patch('/inboxes/{inbox}', [InboxController::class, 'update']);
