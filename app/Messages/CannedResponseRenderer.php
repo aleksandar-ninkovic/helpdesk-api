@@ -44,9 +44,19 @@ class CannedResponseRenderer
         'contact.name',
         'contact.email',
         'agent.first_name',
+        'agent.last_name',
         'agent.name',
         'conversation.subject',
         'inbox.name',
+        // The tenant's own published details. These exist so a signature can
+        // say how to reach the company without the number being retyped into
+        // every template — and being organisational rather than personal is
+        // exactly what makes publishing them safe.
+        'tenant.name',
+        'tenant.support_email',
+        'tenant.support_phone',
+        'tenant.website',
+        'tenant.address',
     ];
 
     public function render(CannedResponse $response, Conversation $conversation, User $agent): string
@@ -73,14 +83,30 @@ class CannedResponseRenderer
     {
         $contact = $conversation->contact;
 
+        // From the conversation rather than TenantContext: this renderer also
+        // runs inside a queued listener, and reading the tenant off the record
+        // being rendered cannot disagree with it the way ambient state can.
+        $tenant = $conversation->tenant;
+
         return [
             'contact.name' => $this->contactName($contact),
             'contact.first_name' => Str::before($this->contactName($contact), ' '),
             'contact.email' => (string) $contact?->email,
             'agent.name' => $agent->name,
-            'agent.first_name' => Str::before($agent->name, ' '),
+            // Through the model, so a filled-in column wins over splitting the
+            // display name and someone who goes by Alex is not called
+            // Aleksandar in every reply.
+            'agent.first_name' => $agent->firstName(),
+            'agent.last_name' => $agent->lastName(),
             'conversation.subject' => (string) $conversation->subject,
             'inbox.name' => (string) $conversation->inbox?->name,
+            // The public name, not the workspace name: what a customer should
+            // see is a question already answered on the model.
+            'tenant.name' => (string) $tenant?->publicName(),
+            'tenant.support_email' => (string) $tenant?->support_email,
+            'tenant.support_phone' => (string) $tenant?->support_phone,
+            'tenant.website' => (string) $tenant?->website_url,
+            'tenant.address' => (string) $tenant?->address,
         ];
     }
 

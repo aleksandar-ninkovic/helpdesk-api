@@ -146,7 +146,7 @@ class CannedResponseController extends Controller
                 'id' => $cannedResponse->id,
                 'body' => $renderer->render(
                     $cannedResponse,
-                    $conversation->load(['contact', 'inbox']),
+                    $conversation->load(['contact', 'inbox', 'tenant']),
                     $request->user(),
                 ),
             ],

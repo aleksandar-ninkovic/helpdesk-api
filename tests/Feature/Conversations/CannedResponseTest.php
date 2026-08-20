@@ -442,6 +442,72 @@ class CannedResponseTest extends TestCase
         $this->assertStringNotContainsString('{{', (string) $body);
     }
 
+    public function test_the_tenants_published_details_fill_their_tokens(): void
+    {
+        $this->acme->update([
+            'legal_name' => 'Acme Support Ltd',
+            'support_phone' => '+381 11 555 0100',
+            'website_url' => 'https://acme.test',
+        ]);
+
+        $agent = $this->agent();
+        $agent->update(['first_name' => 'Alex', 'last_name' => 'Ninkovic']);
+
+        $conversation = $this->conversationFor($agent);
+
+        $canned = $this->asTenant($this->acme, fn () => CannedResponse::factory()->create([
+            'body' => '{{agent.first_name}} {{agent.last_name}}, {{tenant.name}}'
+                .' — {{tenant.support_phone}} — {{tenant.website}}',
+        ]));
+
+        // The whole point of the columns: a signature says how to reach the
+        // company without the number being retyped into every template.
+        $this->actingAs($agent)
+            ->getJson($this->url("/api/conversations/{$conversation->id}/canned-responses/{$canned->id}"))
+            ->assertOk()
+            ->assertJsonPath(
+                'data.body',
+                'Alex Ninkovic, Acme Support Ltd — +381 11 555 0100 — https://acme.test'
+            );
+    }
+
+    public function test_the_tenant_name_token_is_the_public_name(): void
+    {
+        $this->acme->update(['name' => 'Acme', 'legal_name' => null]);
+
+        $agent = $this->agent();
+        $conversation = $this->conversationFor($agent);
+
+        $canned = $this->asTenant($this->acme, fn () => CannedResponse::factory()->create([
+            'body' => '{{tenant.name}}',
+        ]));
+
+        // Falls back to the workspace name, so a tenant that never set a legal
+        // name still signs off as something rather than as nothing.
+        $this->actingAs($agent)
+            ->getJson($this->url("/api/conversations/{$conversation->id}/canned-responses/{$canned->id}"))
+            ->assertOk()
+            ->assertJsonPath('data.body', 'Acme');
+    }
+
+    public function test_an_unpublished_detail_renders_as_nothing_rather_than_braces(): void
+    {
+        $agent = $this->agent();
+        $conversation = $this->conversationFor($agent);
+
+        $canned = $this->asTenant($this->acme, fn () => CannedResponse::factory()->create([
+            'body' => 'Call us on {{tenant.support_phone}}.',
+        ]));
+
+        // A tenant that has published no number is ordinary. The template
+        // author referencing one anyway gets a gap they can see in the
+        // preview, which is the same deal every other token offers.
+        $this->actingAs($agent)
+            ->getJson($this->url("/api/conversations/{$conversation->id}/canned-responses/{$canned->id}"))
+            ->assertOk()
+            ->assertJsonPath('data.body', 'Call us on .');
+    }
+
     public function test_no_token_exposes_an_agents_phone_number(): void
     {
         $agent = $this->agent();
@@ -459,8 +525,11 @@ class CannedResponseTest extends TestCase
             ->assertOk()
             ->json('data');
 
+        // Scoped to people, not to the word: tenant.support_phone is a token
+        // on purpose. The rule is that a *person's* number is never one — the
+        // company's published number is the whole reason the other exists.
         foreach ($advertised as $token) {
-            $this->assertStringNotContainsString('phone', $token);
+            $this->assertDoesNotMatchRegularExpression('/^(agent|contact)\..*phone/', $token);
         }
 
         $canned = $this->asTenant($this->acme, fn () => CannedResponse::factory()->create([
