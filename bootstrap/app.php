@@ -2,7 +2,6 @@
 
 use App\Http\Middleware\EnsureUserBelongsToTenant;
 use App\Http\Middleware\EnsureUserIsActive;
-use App\Http\Middleware\LogApiRequest;
 use App\Http\Middleware\ResolveTenant;
 use App\Http\Middleware\TouchLastSeen;
 use Illuminate\Foundation\Application;
@@ -24,7 +23,6 @@ return Application::configure(basePath: dirname(__DIR__))
             EnsureUserBelongsToTenant::class,
             EnsureUserIsActive::class,
             TouchLastSeen::class,
-            LogApiRequest::class,
         ]);
 
         // Two halves of the same problem, and both are needed.
