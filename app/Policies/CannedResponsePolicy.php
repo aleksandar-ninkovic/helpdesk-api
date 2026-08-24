@@ -24,6 +24,12 @@ class CannedResponsePolicy
         return $shared ? $user->hasFullTenantAccess() : true;
     }
 
+    /**
+     * Editing the wording of a response.
+     *
+     * @return bool for a shared response, true only for owners and admins;
+     *              for a personal one, true only for the agent who owns it
+     */
     public function update(User $user, CannedResponse $response): bool
     {
         return $response->isShared()
@@ -31,6 +37,7 @@ class CannedResponsePolicy
             : $response->user_id === $user->getKey();
     }
 
+    /** The same rule as update: being able to change it is being able to remove it. */
     public function delete(User $user, CannedResponse $response): bool
     {
         return $this->update($user, $response);

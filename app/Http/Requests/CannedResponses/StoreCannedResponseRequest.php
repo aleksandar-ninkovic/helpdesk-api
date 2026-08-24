@@ -7,6 +7,12 @@ use Illuminate\Validation\Rule;
 
 class StoreCannedResponseRequest extends FormRequest
 {
+    /**
+     * Whether the caller may make this request at all.
+     *
+     * Deferred to the controller: the check depends on whether the response is
+     * being shared, which validation has not produced yet.
+     */
     public function authorize(): bool
     {
         return true;
@@ -54,6 +60,12 @@ class StoreCannedResponseRequest extends FormRequest
             ->ignore($this->route('cannedResponse')?->getKey());
     }
 
+    /**
+     * The one message worth writing by hand — the shortcode pattern, whose
+     * default reads as a regex to the agent who tripped it.
+     *
+     * @return array<string, string>
+     */
     public function messages(): array
     {
         return [

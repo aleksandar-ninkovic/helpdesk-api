@@ -36,8 +36,17 @@ use App\Models\User;
  */
 class RecordMessage
 {
+    /** @param  CannedResponseRenderer  $renderer  shared with canned responses, so a signature draws on the same tokens */
     public function __construct(private readonly CannedResponseRenderer $renderer) {}
 
+    /**
+     * Writes the message, then announces it.
+     *
+     * @param  Contact|User  $author  a contact for inbound mail, a user for a reply
+     * @param  ?callable  $then  runs with the saved message before the event
+     *                           goes out; see the note on the parameter itself
+     * @return Message the saved row, with any signature already appended
+     */
     public function __invoke(
         Conversation $conversation,
         Contact|User $author,

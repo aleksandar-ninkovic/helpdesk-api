@@ -17,6 +17,14 @@ use App\Models\User;
  */
 class AuditLogPolicy
 {
+    /**
+     * Whether this person may read the log at all.
+     *
+     * There is no per-entry check: the log is read whole or not at all, and
+     * entries carry ids rather than content, so there is nothing to narrow.
+     *
+     * @return bool true for owners and admins only
+     */
     public function viewAny(User $user): bool
     {
         return $user->hasFullTenantAccess();

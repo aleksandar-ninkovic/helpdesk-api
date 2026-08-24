@@ -15,6 +15,7 @@ use App\Models\Message;
  */
 interface MessageIndexer
 {
+    /** Adds or replaces one message's document. Safe to repeat. */
     public function index(Message $message): void;
 
     /**
@@ -22,6 +23,12 @@ interface MessageIndexer
      */
     public function indexMany(iterable $messages): void;
 
+    /**
+     * Drops one message's document.
+     *
+     * Takes an id rather than a model, because the usual caller is deleting
+     * or redacting the row and may no longer have one to hand.
+     */
     public function remove(int $messageId): void;
 
     /** Creates the index and its mapping if they don't exist yet. */

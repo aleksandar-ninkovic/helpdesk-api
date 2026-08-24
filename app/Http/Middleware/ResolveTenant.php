@@ -14,8 +14,16 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class ResolveTenant
 {
+    /** @param  TenantContext  $context  the singleton this fills in for the request */
     public function __construct(protected TenantContext $context) {}
 
+    /**
+     * Turns the request's host into the current tenant.
+     *
+     * A subdomain that matches no tenant is a 404 rather than an unscoped
+     * request: unscoped is the dangerous state, so it must never be reached by
+     * typing an address.
+     */
     public function handle(Request $request, Closure $next): Response
     {
         $host = $request->getHost();

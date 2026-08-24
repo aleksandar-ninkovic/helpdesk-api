@@ -46,16 +46,37 @@ class InboundEmail extends Model
         return $this->belongsTo(Tenant::class);
     }
 
+    /**
+     * Records that this mail was routed and turned into a message.
+     *
+     * The tenant is set here rather than on receipt, because the webhook
+     * arrives on the central domain and which tenant it belongs to is only
+     * known once the recipient address has been resolved.
+     */
     public function markProcessed(Tenant $tenant): void
     {
         $this->update(['tenant_id' => $tenant->getKey(), 'status' => self::STATUS_PROCESSED]);
     }
 
+    /**
+     * Records that no inbox in any tenant matched the recipient.
+     *
+     * Not a failure to retry: nothing about redelivering it would change the
+     * answer, so it is kept for someone to look at instead.
+     *
+     * @param  string  $reason  why it could not be routed, for a human reader
+     */
     public function markUnroutable(string $reason): void
     {
         $this->update(['status' => self::STATUS_UNROUTABLE, 'error' => $reason]);
     }
 
+    /**
+     * Records that processing threw.
+     *
+     * @param  string  $reason  the exception message, kept so a stuck mail can
+     *                          be diagnosed without re-running the job
+     */
     public function markFailed(string $reason): void
     {
         $this->update(['status' => self::STATUS_FAILED, 'error' => $reason]);

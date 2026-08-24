@@ -21,6 +21,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
  */
 class RecordConversationActivity implements ShouldQueue
 {
+    /** Appends a `message_recorded` entry to the conversation's activity trail. */
     public function handle(MessageRecorded $event): void
     {
         // The conversation can legitimately be gone by the time this runs —

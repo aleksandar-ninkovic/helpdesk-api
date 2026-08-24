@@ -8,6 +8,11 @@ use Illuminate\Validation\Rule;
 
 class StoreMessageRequest extends FormRequest
 {
+    /**
+     * Whether the caller may make this request at all.
+     *
+     * Deferred to the controller, which checks 'reply' against the conversation.
+     */
     public function authorize(): bool
     {
         return true;

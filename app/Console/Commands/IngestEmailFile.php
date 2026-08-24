@@ -20,6 +20,12 @@ class IngestEmailFile extends Command
 
     protected $description = 'Ingest a raw email file as if a provider had delivered it';
 
+    /**
+     * Feeds a .eml file through the real ingestion path, for local testing
+     * without a mail provider.
+     *
+     * @return int self::SUCCESS, or self::FAILURE when the file cannot be read
+     */
     public function handle(): int
     {
         $path = $this->argument('file');
@@ -45,6 +51,10 @@ class IngestEmailFile extends Command
         return self::SUCCESS;
     }
 
+    /**
+     * Reads the Message-ID out of raw MIME without parsing the whole message,
+     * so the command can report which mail it queued.
+     */
     private function peekMessageId(string $raw): ?string
     {
         if (preg_match('/^Message-ID:\s*<([^>]+)>/mi', $raw, $matches) !== 1) {

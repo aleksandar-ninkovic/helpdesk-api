@@ -24,6 +24,13 @@ use App\Models\Message;
  */
 class ConversationThreader
 {
+    /**
+     * Finds the conversation an inbound email belongs to, or starts one.
+     *
+     * Header-based and deliberately conservative: a mangled header splits a
+     * thread, which an agent can see and fix, where guessing on subject merges
+     * two unrelated conversations, which they cannot undo.
+     */
     public function resolve(ParsedEmail $email, Inbox $inbox, Contact $contact): Conversation
     {
         $parent = $this->parentConversation($email);
@@ -49,6 +56,12 @@ class ConversationThreader
         ]);
     }
 
+    /**
+     * Walks In-Reply-To and References back to a message we sent.
+     *
+     * @return ?Conversation null when no referenced id matches, which is how a
+     *                       genuinely new thread is recognised
+     */
     private function parentConversation(ParsedEmail $email): ?Conversation
     {
         // A tagged reply address names its conversation outright, so it beats

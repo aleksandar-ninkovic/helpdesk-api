@@ -12,6 +12,11 @@ use Illuminate\Validation\ValidationException;
 
 class LoginRequest extends FormRequest
 {
+    /**
+     * Whether the caller may make this request at all.
+     *
+     * Open by definition: this is the request made by someone who has no session yet.
+     */
     public function authorize(): bool
     {
         return true;

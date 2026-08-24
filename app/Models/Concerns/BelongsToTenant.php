@@ -14,6 +14,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 trait BelongsToTenant
 {
+    /**
+     * Wires the two halves of tenant ownership onto the model: reads are
+     * filtered by TenantScope, and writes are stamped with the current tenant.
+     *
+     * The stamp is on `creating` rather than `saving` deliberately — anything
+     * registered in a model's own booted() runs after trait boots, so hooking
+     * `creating` is what lets those listeners see a tenant_id.
+     */
     public static function bootBelongsToTenant(): void
     {
         static::addGlobalScope(new TenantScope);
@@ -28,6 +36,10 @@ trait BelongsToTenant
         });
     }
 
+    /**
+     * The column holding the owner's id. A method rather than a constant so a
+     * model with a different column name could override it.
+     */
     public function getTenantColumn(): string
     {
         return 'tenant_id';

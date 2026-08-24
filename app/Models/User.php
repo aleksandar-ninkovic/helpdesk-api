@@ -64,6 +64,10 @@ class User extends Authenticatable
         ];
     }
 
+    /**
+     * Registers the invariants this model enforces on every write path,
+     * including seeders and jobs that bypass request validation.
+     */
     protected static function booted(): void
     {
         // Registered here rather than on `saving`, which fires *before*
@@ -93,6 +97,12 @@ class User extends Authenticatable
         }
     }
 
+    /**
+     * Whether this person can still sign in.
+     *
+     * @return bool false once deactivated — which is removal here, since
+     *              deleting would strip authorship from every message
+     */
     public function isActive(): bool
     {
         return $this->deactivated_at === null;
@@ -143,11 +153,13 @@ class User extends Authenticatable
         return $this->role->grantsFullTenantAccess();
     }
 
+    /** The single account that cannot be acted on by anyone, including itself. */
     public function isOwner(): bool
     {
         return $this->role === UserRole::Owner;
     }
 
+    /** Platform staff, who belong to no tenant and operate on the central domain. */
     public function isPlatformAdmin(): bool
     {
         return $this->role === UserRole::PlatformAdmin;

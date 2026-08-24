@@ -7,6 +7,12 @@ use Illuminate\Validation\Rule;
 
 class MergeTagRequest extends FormRequest
 {
+    /**
+     * Whether the caller may make this request at all.
+     *
+     * Deferred to the controller, which checks 'merge' against the tag being
+     * absorbed.
+     */
     public function authorize(): bool
     {
         return true;
@@ -30,6 +36,10 @@ class MergeTagRequest extends FormRequest
         ];
     }
 
+    /**
+     * Copies the route's tag id into the input, so the 'different' rule can
+     * compare against it and refuse merging a tag into itself.
+     */
     protected function prepareForValidation(): void
     {
         // Lets the 'different' rule above compare against the route's tag.

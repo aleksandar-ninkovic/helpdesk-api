@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\Notification;
 
 class InvitationController extends Controller
 {
+    /** Invitations sent and not yet accepted, newest first. */
     public function index(): AnonymousResourceCollection
     {
         $this->authorize('viewAny', Invitation::class);
@@ -30,6 +31,12 @@ class InvitationController extends Controller
         );
     }
 
+    /**
+     * Invites a colleague and mails them the link.
+     *
+     * The plaintext token exists only for the length of this method — only its
+     * hash is stored, so a lost invitation is reissued rather than recovered.
+     */
     public function store(StoreInvitationRequest $request): JsonResponse
     {
         $this->authorize('create', Invitation::class);
@@ -55,6 +62,7 @@ class InvitationController extends Controller
             ->setStatusCode(201);
     }
 
+    /** Revokes a pending invitation, making its token useless. */
     public function destroy(Invitation $invitation): Response
     {
         $this->authorize('delete', $invitation);

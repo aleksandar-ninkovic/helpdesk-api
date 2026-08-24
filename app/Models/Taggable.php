@@ -30,6 +30,11 @@ class Taggable extends Model
         return $this->belongsTo(Tag::class);
     }
 
+    /**
+     * Whatever carries the tag — a Conversation or a Contact today.
+     *
+     * @return MorphTo<Model, $this>
+     */
     public function taggable(): MorphTo
     {
         return $this->morphTo();

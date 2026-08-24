@@ -22,6 +22,12 @@ final readonly class MessageRecorded
 {
     use Dispatchable;
 
+    /**
+     * @param  int  $tenantId  carried explicitly so a consumer can scope itself
+     *                         without depending on the queue having restored a
+     *                         tenant context
+     * @param  ?int  $assigneeId  null when nobody has picked the conversation up
+     */
     public function __construct(
         public int $tenantId,
         public int $conversationId,
@@ -34,6 +40,13 @@ final readonly class MessageRecorded
         public MessageVisibility $visibility,
     ) {}
 
+    /**
+     * Whether a member of staff wrote this, rather than a contact.
+     *
+     * Read from the morph alias in the payload rather than by loading the
+     * author, so a listener can decide whether it cares before touching the
+     * database.
+     */
     public function authoredByAgent(): bool
     {
         return $this->authorType === 'user';

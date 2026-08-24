@@ -21,11 +21,23 @@ class TenantContext
 {
     protected ?Tenant $tenant = null;
 
+    /**
+     * Makes this the current tenant for the rest of the request or job.
+     *
+     * @param  ?Tenant  $tenant  null clears it, which un-scopes every query —
+     *                           see the class docblock before doing that
+     */
     public function set(?Tenant $tenant): void
     {
         $this->tenant = $tenant;
     }
 
+    /**
+     * The resolved tenant, if there is one.
+     *
+     * @return ?Tenant null on the central domain and in unscoped console work,
+     *                 both of which are legitimate states rather than errors
+     */
     public function current(): ?Tenant
     {
         return $this->tenant;
@@ -39,16 +51,27 @@ class TenantContext
         return $this->tenant ?? throw new RuntimeException('No tenant is currently resolved.');
     }
 
+    /**
+     * The current tenant's primary key, for stamping rows and payloads without
+     * loading the model.
+     */
     public function id(): ?int
     {
         return $this->tenant?->getKey();
     }
 
+    /**
+     * Whether a tenant is resolved at all.
+     *
+     * TenantScope asks this before filtering, which is why "no context" means
+     * unscoped rather than empty.
+     */
     public function check(): bool
     {
         return $this->tenant !== null;
     }
 
+    /** Drops the current tenant, returning to the unscoped state. */
     public function forget(): void
     {
         $this->tenant = null;

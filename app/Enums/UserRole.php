@@ -60,6 +60,14 @@ enum UserRole: string
         };
     }
 
+    /**
+     * Whether this role sits strictly above another.
+     *
+     * Strictly: a role never outranks itself, which is what stops an admin
+     * acting on a peer or promoting anyone to their own level.
+     *
+     * @return bool true only when this role ranks higher than the given one
+     */
     public function outranks(self $other): bool
     {
         return $this->rank() > $other->rank();

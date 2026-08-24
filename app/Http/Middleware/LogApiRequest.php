@@ -9,6 +9,10 @@ use Symfony\Component\HttpFoundation\Response;
 
 class LogApiRequest
 {
+    /**
+     * Passes the request straight through. The logging happens in terminate(),
+     * after the response has gone out.
+     */
     public function handle(Request $request, Closure $next): Response
     {
         return $next($request);

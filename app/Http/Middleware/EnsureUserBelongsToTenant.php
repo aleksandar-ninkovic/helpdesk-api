@@ -25,8 +25,18 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class EnsureUserBelongsToTenant
 {
+    /** @param  TenantContext  $context  the tenant this request resolved to, if any */
     public function __construct(protected TenantContext $context) {}
 
+    /**
+     * Refuses a request whose user does not belong to the resolved tenant —
+     * including a tenant-bound user reaching a request with no tenant at all.
+     *
+     * That last case is the one that matters: it is half of the fix for the
+     * central-domain leak, where a tenant admin on the central domain
+     * satisfied both an unscoped TenantScope and an unnarrowed visibility
+     * scope and saw every tenant's conversations.
+     */
     public function handle(Request $request, Closure $next): Response
     {
         $user = $request->user();

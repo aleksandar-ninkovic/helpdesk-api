@@ -20,11 +20,18 @@ use Illuminate\Http\JsonResponse;
  */
 class TenantProfileController extends Controller
 {
+    /** The tenant's published contact details. Readable by any agent. */
     public function show(TenantContext $tenants): JsonResponse
     {
         return response()->json(['data' => $this->payload($tenants)]);
     }
 
+    /**
+     * Publishes new contact details, and records which fields moved.
+     *
+     * An edit that changes nothing writes no audit entry: a log full of no-ops
+     * is a log nobody reads.
+     */
     public function update(UpdateTenantProfileRequest $request, TenantContext $tenants): JsonResponse
     {
         $tenant = $tenants->currentOrFail();

@@ -32,6 +32,11 @@ class OpenSearchMessageIndex implements ConversationSearch, MessageIndexer
 
     private const HIGHLIGHT_CLOSE = '{{/hl}}';
 
+    /**
+     * @param  TenantContext  $tenants  read on every call rather than captured,
+     *                                  so isolation follows the request
+     * @param  string  $index  one index for all tenants, filtered per query
+     */
     public function __construct(
         private Client $client,
         private TenantContext $tenants,
@@ -39,6 +44,15 @@ class OpenSearchMessageIndex implements ConversationSearch, MessageIndexer
         private string $index,
     ) {}
 
+    /**
+     * Full-text search across this tenant's messages.
+     *
+     * Returns ids and highlights only; the caller re-reads the conversations
+     * from MariaDB and re-checks authorization there, because the index is
+     * derived data and is never the authority on who may see what.
+     *
+     * @return list<SearchHit> ranked best first, empty for a blank query
+     */
     public function search(string $query, int $limit = 25): array
     {
         $query = trim($query);
@@ -98,6 +112,7 @@ class OpenSearchMessageIndex implements ConversationSearch, MessageIndexer
         );
     }
 
+    /** Writes one message's document, replacing any existing one with that id. */
     public function index(Message $message): void
     {
         $this->client->index([
@@ -107,6 +122,14 @@ class OpenSearchMessageIndex implements ConversationSearch, MessageIndexer
         ]);
     }
 
+    /**
+     * Writes many documents in one bulk request, for reindexing from source.
+     *
+     * @param  iterable<Message>  $messages
+     *
+     * @throws RuntimeException when the bulk response reports per-item
+     *                          failures, which arrive inside an HTTP 200
+     */
     public function indexMany(iterable $messages): void
     {
         $body = [];
@@ -135,6 +158,7 @@ class OpenSearchMessageIndex implements ConversationSearch, MessageIndexer
         }
     }
 
+    /** Deletes one document, treating an already-missing one as success. */
     public function remove(int $messageId): void
     {
         $this->ignoringMissing(fn () => $this->client->delete([
@@ -143,6 +167,13 @@ class OpenSearchMessageIndex implements ConversationSearch, MessageIndexer
         ]));
     }
 
+    /**
+     * Creates the index and its mapping if absent, and does nothing if not.
+     *
+     * The mapping matters: it is what makes tenant_id a filterable keyword
+     * and the body analysed text, so an index created implicitly by a write
+     * would search differently from one created here.
+     */
     public function ensureIndex(): void
     {
         if ($this->client->indices()->exists(['index' => $this->index])) {
@@ -179,6 +210,7 @@ class OpenSearchMessageIndex implements ConversationSearch, MessageIndexer
         ]);
     }
 
+    /** Drops the whole index. Safe to call when it does not exist. */
     public function deleteIndex(): void
     {
         $this->ignoringMissing(fn () => $this->client->indices()->delete([
@@ -186,6 +218,13 @@ class OpenSearchMessageIndex implements ConversationSearch, MessageIndexer
         ]));
     }
 
+    /**
+     * Forces pending writes to become searchable.
+     *
+     * For tests and reindexing only — production relies on the cluster's own
+     * refresh interval, and calling this per write would cost far more than
+     * near-real-time search is worth.
+     */
     public function refresh(): void
     {
         $this->ignoringMissing(fn () => $this->client->indices()->refresh([

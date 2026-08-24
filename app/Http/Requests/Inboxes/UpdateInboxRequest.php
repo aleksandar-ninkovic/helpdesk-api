@@ -9,6 +9,11 @@ use Illuminate\Validation\Rule;
 
 class UpdateInboxRequest extends FormRequest
 {
+    /**
+     * Whether the caller may make this request at all.
+     *
+     * Deferred to the controller, which checks 'update' against the inbox.
+     */
     public function authorize(): bool
     {
         return true;

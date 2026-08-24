@@ -7,6 +7,12 @@ use Illuminate\Validation\Rules\Password;
 
 class AcceptInvitationRequest extends FormRequest
 {
+    /**
+     * Whether the caller may make this request at all.
+     *
+     * Open by definition: the recipient has no account yet, and the token in the
+     * URL is the credential.
+     */
     public function authorize(): bool
     {
         return true;

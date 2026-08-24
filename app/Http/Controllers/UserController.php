@@ -37,6 +37,12 @@ class UserController extends Controller
         return UserResource::collection($users);
     }
 
+    /**
+     * Changes someone's role.
+     *
+     * Authorized against the role being assigned as well as the target, or an
+     * admin could grant authority they do not have themselves.
+     */
     public function update(UpdateUserRequest $request, User $user): UserResource
     {
         $role = $request->enum('role', UserRole::class);
@@ -57,6 +63,12 @@ class UserController extends Controller
         return UserResource::make($user);
     }
 
+    /**
+     * Revokes someone's access without deleting them.
+     *
+     * Deletion would strip their name from every message they wrote, since
+     * authorship is a polymorphic relation with no foreign key.
+     */
     public function deactivate(User $user): UserResource
     {
         $this->authorize('deactivate', $user);
@@ -68,6 +80,7 @@ class UserController extends Controller
         return UserResource::make($user);
     }
 
+    /** Restores a deactivated colleague's access. */
     public function reactivate(User $user): UserResource
     {
         $this->authorize('reactivate', $user);

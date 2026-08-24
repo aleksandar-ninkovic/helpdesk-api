@@ -36,8 +36,23 @@ class ProcessInboundEmail implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
+    /**
+     * @param  int  $inboundEmailId  an id rather than the model, so the payload
+     *                               stays small and cannot go stale in the queue
+     */
     public function __construct(public InboundEmail $inbound) {}
 
+    /**
+     * Turns one stored raw email into a message on a conversation.
+     *
+     * Parses the MIME, routes it to an inbox, resolves that inbox's tenant,
+     * threads it onto an existing conversation or starts one, stores any
+     * attachments, and records the message.
+     *
+     * Failure is recorded on the row rather than only thrown: mail that cannot
+     * be routed is kept for someone to look at, since redelivering it would
+     * produce the same answer.
+     */
     public function handle(
         EmailParser $parser,
         InboundMailRouter $router,
@@ -137,6 +152,12 @@ class ProcessInboundEmail implements ShouldQueue
         }
     }
 
+    /**
+     * Whether this Message-ID has already been turned into a message.
+     *
+     * A provider redelivering a webhook must not notify everyone twice, and
+     * the header is the only stable identity an email carries.
+     */
     private function alreadyRecorded(string $messageId): bool
     {
         return Message::query()->where('source_message_id', $messageId)->exists();

@@ -12,11 +12,13 @@ use App\Models\User;
  */
 class TenantPolicy
 {
+    /** Listing every tenant on the platform. */
     public function viewAny(User $user): bool
     {
         return $user->isPlatformAdmin();
     }
 
+    /** Provisioning a new tenant, which is platform work rather than tenant work. */
     public function create(User $user): bool
     {
         return $user->isPlatformAdmin();

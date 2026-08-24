@@ -29,6 +29,7 @@ class InboxController extends Controller
         return InboxResource::collection($inboxes);
     }
 
+    /** Creates an inbox and staffs it in one request. */
     public function store(StoreInboxRequest $request): InboxResource
     {
         $this->authorize('create', Inbox::class);
@@ -50,6 +51,12 @@ class InboxController extends Controller
         return InboxResource::make($inbox->load('members'));
     }
 
+    /**
+     * Edits an inbox's details, signature and membership.
+     *
+     * Membership is only touched when the client sends it: an omitted key
+     * means "leave it alone", where an empty array means "nobody".
+     */
     public function update(UpdateInboxRequest $request, Inbox $inbox): InboxResource
     {
         $this->authorize('update', $inbox);
@@ -82,6 +89,12 @@ class InboxController extends Controller
         return InboxResource::make($inbox->load('members'));
     }
 
+    /**
+     * Deletes an empty inbox.
+     *
+     * Refuses with 409 while conversations remain, because the foreign key
+     * cascades — reorganising inboxes must not destroy history by accident.
+     */
     public function destroy(Inbox $inbox): Response
     {
         $this->authorize('delete', $inbox);

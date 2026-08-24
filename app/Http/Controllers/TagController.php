@@ -14,6 +14,12 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class TagController extends Controller
 {
+    /**
+     * The tenant's whole vocabulary, most-used first, with usage counts.
+     *
+     * The ordering is what makes the admin screen useful: the tail is where
+     * the duplicates are.
+     */
     public function index(): AnonymousResourceCollection
     {
         return TagResource::collection(
@@ -28,6 +34,7 @@ class TagController extends Controller
         );
     }
 
+    /** Creates a tag without applying it. Open to any agent. */
     public function store(StoreTagRequest $request): JsonResponse
     {
         $this->authorize('create', Tag::class);
@@ -37,6 +44,7 @@ class TagController extends Controller
         return TagResource::make($tag->loadCount('taggables'))->response()->setStatusCode(201);
     }
 
+    /** Renames or recolours a tag, changing it for everything that carries it. */
     public function update(StoreTagRequest $request, Tag $tag): TagResource
     {
         // Renaming changes what every colleague already applied, which is why
@@ -48,6 +56,12 @@ class TagController extends Controller
         return TagResource::make($tag->loadCount('taggables'));
     }
 
+    /**
+     * Deletes a tag and unapplies it everywhere, since the pivot cascades.
+     *
+     * Deliberate: a tag nobody can apply and nothing carries is not worth
+     * keeping. Merge is the option for anyone who wants the taggings kept.
+     */
     public function destroy(Tag $tag): JsonResponse
     {
         $this->authorize('delete', $tag);
@@ -67,6 +81,12 @@ class TagController extends Controller
         return response()->json(status: 204);
     }
 
+    /**
+     * Folds one tag into another, moving everything that carried it.
+     *
+     * @param  Tag  $tag  the one being absorbed; the winner comes from `into`
+     * @return TagResource the surviving tag, with its new usage count
+     */
     public function merge(MergeTagRequest $request, Tag $tag, MergeTags $merge): TagResource
     {
         $this->authorize('merge', $tag);

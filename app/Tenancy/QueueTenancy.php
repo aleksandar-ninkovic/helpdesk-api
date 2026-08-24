@@ -43,6 +43,15 @@ class QueueTenancy
      */
     private static ?WeakMap $displaced = null;
 
+    /**
+     * Wires tenant propagation into the queue, once, from a service provider.
+     *
+     * Three hooks: the current tenant is written into every payload at
+     * dispatch, restored before a job runs, and the displaced context put back
+     * afterwards. Opt-out rather than opt-in, because a job written the
+     * obvious way would otherwise run unscoped and read across every tenant
+     * without anything looking wrong.
+     */
     public static function register(TenantContext $context): void
     {
         static::$displaced = new WeakMap;

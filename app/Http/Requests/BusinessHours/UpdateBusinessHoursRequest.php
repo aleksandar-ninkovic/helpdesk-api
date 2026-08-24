@@ -7,6 +7,12 @@ use Illuminate\Validation\Rule;
 
 class UpdateBusinessHoursRequest extends FormRequest
 {
+    /**
+     * Whether the caller may make this request at all.
+     *
+     * Deferred to the controller, which holds the resolved tenant and checks
+     * 'administer' against it.
+     */
     public function authorize(): bool
     {
         return true;

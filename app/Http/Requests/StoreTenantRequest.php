@@ -7,6 +7,11 @@ use Illuminate\Validation\Rule;
 
 class StoreTenantRequest extends FormRequest
 {
+    /**
+     * Whether the caller may make this request at all.
+     *
+     * Deferred to the controller, which checks the platform-admin policy.
+     */
     public function authorize(): bool
     {
         return true;

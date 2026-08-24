@@ -25,6 +25,7 @@ class ConversationReply extends Mailable
 {
     use Queueable, SerializesModels;
 
+    /** @param  Message  $message  the reply being sent; its conversation supplies the threading */
     public function __construct(
         public Conversation $conversation,
         public Message $message,
@@ -34,6 +35,12 @@ class ConversationReply extends Mailable
         public ?string $inReplyTo,
     ) {}
 
+    /**
+     * Who the reply is from and to, and what it is called.
+     *
+     * The From is the inbox's address, so a customer replies to the desk
+     * rather than to the agent who happened to answer.
+     */
     public function envelope(): Envelope
     {
         $inbox = $this->conversation->inbox;
@@ -49,6 +56,7 @@ class ConversationReply extends Mailable
         );
     }
 
+    /** The body. Plain text only today — agent replies carry no HTML. */
     public function content(): Content
     {
         return new Content(
@@ -57,6 +65,15 @@ class ConversationReply extends Mailable
         );
     }
 
+    /**
+     * The threading headers, which are what make a reply land in the customer's
+     * existing thread rather than starting a new one.
+     *
+     * In-Reply-To and References go through the arbitrary-header map: Laravel's
+     * Headers object has no field for them, and setting a property that does
+     * not exist fails silently — a test asserted on one and passed while the
+     * header was never rendered at all.
+     */
     public function headers(): Headers
     {
         return new Headers(

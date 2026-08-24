@@ -12,6 +12,13 @@ use Illuminate\Support\Facades\DB;
 
 class BusinessHoursController extends Controller
 {
+    /**
+     * The tenant's working week, plus whether they are open right now.
+     *
+     * Readable by any agent: knowing whether the desk is open is not an
+     * administrative question. "Open now" is answered here rather than in the
+     * browser, because the client's clock and timezone are its own.
+     */
     public function show(TenantContext $tenants): JsonResponse
     {
         return response()->json(['data' => $this->payload($tenants)]);

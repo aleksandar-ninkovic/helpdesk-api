@@ -8,10 +8,14 @@ use Illuminate\Validation\Rule;
 
 class UpdateUserRequest extends FormRequest
 {
+    /**
+     * Whether the caller may make this request at all.
+     *
+     * Deferred to the controller: the check depends on the role being assigned as
+     * well as the target, which validation has not produced yet.
+     */
     public function authorize(): bool
     {
-        // Deferred to the controller: the check depends on the role being
-        // assigned as well as the target, which validation hasn't produced yet.
         return true;
     }
 

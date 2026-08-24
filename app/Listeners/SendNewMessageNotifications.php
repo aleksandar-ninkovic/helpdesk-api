@@ -20,6 +20,12 @@ use Illuminate\Support\Facades\Notification;
  */
 class SendNewMessageNotifications implements ShouldQueue
 {
+    /**
+     * Notifies the colleagues who should know about a new message.
+     *
+     * Recipients are worked out here rather than in the event, so the rule can
+     * change without every consumer of MessageRecorded changing with it.
+     */
     public function handle(MessageRecorded $event): void
     {
         $conversation = Conversation::with('inbox')->find($event->conversationId);

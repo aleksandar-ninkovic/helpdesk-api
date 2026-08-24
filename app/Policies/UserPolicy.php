@@ -22,6 +22,10 @@ use App\Models\User;
  */
 class UserPolicy
 {
+    /**
+     * Reading the staff list, which any member may do — you cannot hand work
+     * to a colleague whose name you are not allowed to see.
+     */
     public function viewAny(User $user): bool
     {
         return true;
@@ -33,11 +37,13 @@ class UserPolicy
         return $this->mayAct($actor, $target);
     }
 
+    /** Revoking someone's ability to sign in, while keeping their name on history. */
     public function deactivate(User $actor, User $target): bool
     {
         return $this->mayAct($actor, $target);
     }
 
+    /** Restoring a deactivated colleague's access. */
     public function reactivate(User $actor, User $target): bool
     {
         return $this->mayAct($actor, $target);
@@ -53,6 +59,13 @@ class UserPolicy
         return $this->mayAct($actor, $target) && $actor->role->outranks($role);
     }
 
+    /**
+     * The one rule the whole policy is built from.
+     *
+     * @param  User  $target  the person being acted on
+     * @return bool false for yourself and for anyone ranking equal or above,
+     *              which is what puts the owner out of everyone's reach
+     */
     private function mayAct(User $actor, User $target): bool
     {
         if ($actor->is($target)) {

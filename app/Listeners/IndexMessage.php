@@ -24,8 +24,15 @@ use Illuminate\Contracts\Queue\ShouldQueue;
  */
 class IndexMessage implements ShouldQueue
 {
+    /** @param  MessageIndexer  $index  the port; which adapter is bound is a config choice */
     public function __construct(private MessageIndexer $indexer) {}
 
+    /**
+     * Adds the new message to the search index.
+     *
+     * Re-reads the message rather than trusting the event, which carries ids
+     * only. Runs inside the tenant context QueueTenancy restores.
+     */
     public function handle(MessageRecorded $event): void
     {
         $message = Message::with('conversation')->find($event->messageId);

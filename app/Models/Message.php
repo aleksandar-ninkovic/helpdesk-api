@@ -41,6 +41,13 @@ class Message extends Model
         ];
     }
 
+    /**
+     * Registers the model events this class maintains.
+     *
+     * Only invariants belong here. Announcements — the things that send mail
+     * or index a document — come from App\Actions\RecordMessage instead, so
+     * that a factory creating a row in a test cannot trigger them.
+     */
     protected static function booted(): void
     {
         static::created(function (self $message) {

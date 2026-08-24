@@ -10,6 +10,14 @@ use Illuminate\Support\Facades\Auth;
 
 class AuthenticatedSessionController extends Controller
 {
+    /**
+     * Signs someone in and starts a session cookie.
+     *
+     * The session id is regenerated on success, so a token fixed before login
+     * cannot be reused after it.
+     *
+     * @return Response 204; the SPA fetches the user separately
+     */
     public function store(LoginRequest $request): Response
     {
         $request->authenticate();
@@ -19,6 +27,12 @@ class AuthenticatedSessionController extends Controller
         return response()->noContent();
     }
 
+    /**
+     * Signs out and invalidates the session.
+     *
+     * The CSRF token is regenerated as well, so a tab left open behind this
+     * cannot replay the old one.
+     */
     public function destroy(Request $request): Response
     {
         Auth::guard('web')->logout();

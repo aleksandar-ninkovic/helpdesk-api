@@ -29,8 +29,19 @@ class BusinessSchedule
     /** @var Collection<int, BusinessHour>|null */
     private ?Collection $hours = null;
 
+    /** Built per use rather than cached, so a schedule edited mid-request is seen. */
     public function __construct(private Tenant $tenant) {}
 
+    /**
+     * Whether the desk is open at a given instant.
+     *
+     * The instant is converted into the tenant's own timezone first, so the
+     * answer follows their working day rather than the server's.
+     *
+     * @param  CarbonInterface  $at  any instant, in any timezone
+     * @return bool true when it falls inside an interval, treating the closing
+     *              time as exclusive
+     */
     public function isOpenAt(CarbonInterface $at): bool
     {
         $local = CarbonImmutable::parse($at)->setTimezone($this->tenant->timezone);
@@ -114,6 +125,11 @@ class BusinessSchedule
         return $intervals;
     }
 
+    /**
+     * Pins an "HH:MM" wall-clock time onto a given local date.
+     *
+     * @param  string  $time  as stored, local to the tenant rather than UTC
+     */
     private function at(CarbonImmutable $date, string $time): CarbonImmutable
     {
         [$hour, $minute] = array_map('intval', explode(':', $time));

@@ -18,6 +18,14 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class VerifyInboundMailSecret
 {
+    /**
+     * Guards the inbound-mail webhook with a shared secret.
+     *
+     * That route is necessarily unauthenticated and on the central domain — a
+     * provider posts every tenant's mail to one URL and knows nothing about
+     * subdomains — so this stands in for a session. Compared in constant time,
+     * because a timing-variable compare on a fixed secret is a slow leak of it.
+     */
     public function handle(Request $request, Closure $next): Response
     {
         $expected = config('mail_ingestion.secret');

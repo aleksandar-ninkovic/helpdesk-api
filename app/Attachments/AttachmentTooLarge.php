@@ -13,6 +13,10 @@ use RuntimeException;
  */
 class AttachmentTooLarge extends RuntimeException
 {
+    /**
+     * @param  string  $filename  named in the message, so the agent knows which
+     *                            of several files was refused
+     */
     public function __construct(
         public readonly string $filename,
         public readonly int $size,

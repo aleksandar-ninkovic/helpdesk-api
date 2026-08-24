@@ -12,16 +12,19 @@ use App\Models\User;
  */
 class InvitationPolicy
 {
+    /** Seeing who has been invited and not yet accepted. */
     public function viewAny(User $user): bool
     {
         return $user->hasFullTenantAccess();
     }
 
+    /** Inviting a colleague, which is the only way an account is created. */
     public function create(User $user): bool
     {
         return $user->hasFullTenantAccess();
     }
 
+    /** Revoking an invitation before it is accepted. */
     public function delete(User $user, Invitation $invitation): bool
     {
         return $user->hasFullTenantAccess();

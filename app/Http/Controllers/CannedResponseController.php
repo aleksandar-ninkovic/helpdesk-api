@@ -50,6 +50,12 @@ class CannedResponseController extends Controller
         return response()->json(['data' => CannedResponseRenderer::TOKENS]);
     }
 
+    /**
+     * Creates a reply, personal by default.
+     *
+     * Whether it may be shared is checked against the flag rather than after
+     * the fact, since creating a shared response is the privileged act.
+     */
     public function store(StoreCannedResponseRequest $request): JsonResponse
     {
         ['shared' => $shared, 'attributes' => $attributes] = $request->payload();
@@ -61,6 +67,12 @@ class CannedResponseController extends Controller
         return CannedResponseResource::make($response)->response()->setStatusCode(201);
     }
 
+    /**
+     * Edits a reply's name, shortcode or body.
+     *
+     * Sharing is not changed here — moving a personal reply to the shared set
+     * is promote(), which is a narrower permission.
+     */
     public function update(StoreCannedResponseRequest $request, CannedResponse $cannedResponse): CannedResponseResource
     {
         $this->authorize('update', $cannedResponse);
@@ -79,6 +91,7 @@ class CannedResponseController extends Controller
         return CannedResponseResource::make($cannedResponse);
     }
 
+    /** Deletes a reply. Nothing already sent using it is affected. */
     public function destroy(CannedResponse $cannedResponse): JsonResponse
     {
         $this->authorize('delete', $cannedResponse);

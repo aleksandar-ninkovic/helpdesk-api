@@ -18,6 +18,15 @@ use Illuminate\Database\Eloquent\Scope;
  */
 class TenantScope implements Scope
 {
+    /**
+     * Narrows every query on a tenant-owned model to the current tenant.
+     *
+     * Returns without touching the builder when no tenant is resolved, which
+     * is the inversion the class docblock warns about: no context means no
+     * filtering, not an empty result.
+     *
+     * @param  Builder<Model>  $builder  the query being built
+     */
     public function apply(Builder $builder, Model $model): void
     {
         $context = app(TenantContext::class);

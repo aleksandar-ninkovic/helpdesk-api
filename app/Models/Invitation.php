@@ -86,6 +86,12 @@ class Invitation extends Model
         return hash('sha256', $token);
     }
 
+    /**
+     * Whether this invitation can still be accepted.
+     *
+     * @return bool false once accepted and false once expired — the two ways
+     *              a token stops being a credential
+     */
     public function isPending(): bool
     {
         return $this->accepted_at === null && $this->expires_at->isFuture();

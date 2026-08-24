@@ -54,6 +54,12 @@ class ReplyAddress
     /** Marks the inbox id in the shared-domain form. */
     private const INBOX_PREFIX = 'in';
 
+    /**
+     * The tagged reply address for a conversation, e.g. support+c5@acme.test.
+     *
+     * Belt to the headers' braces: it states the conversation outright, so a
+     * client that mangles In-Reply-To still threads correctly.
+     */
     public static function for(Inbox $inbox, Conversation $conversation): string
     {
         $replyDomain = self::replyDomain();

@@ -24,6 +24,10 @@ class InvitationIssued extends Notification implements ShouldQueue
 {
     use Queueable;
 
+    /**
+     * @param  string  $token  the plaintext, which exists only in transit —
+     *                         the database keeps a hash
+     */
     public function __construct(
         public string $tenantName,
         public string $tenantSlug,
@@ -32,6 +36,7 @@ class InvitationIssued extends Notification implements ShouldQueue
         public string $token,
     ) {}
 
+    /** Named constructor, so the call site reads as what it is at the point of sending. */
     public static function for(Invitation $invitation, string $token): self
     {
         return new self(
@@ -50,6 +55,12 @@ class InvitationIssued extends Notification implements ShouldQueue
         return ['mail'];
     }
 
+    /**
+     * The invitation email, carrying the accept link.
+     *
+     * The link points at the tenant's own subdomain, because the token is only
+     * resolvable there — TenantScope makes it invisible everywhere else.
+     */
     public function toMail(object $notifiable): MailMessage
     {
         $url = sprintf(

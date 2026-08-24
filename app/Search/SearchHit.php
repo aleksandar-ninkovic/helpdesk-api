@@ -11,6 +11,10 @@ namespace App\Search;
  */
 readonly class SearchHit
 {
+    /**
+     * @param  int  $conversationId  what the caller re-reads from the database;
+     *                               the index is never trusted for content
+     */
     public function __construct(
         public int $conversationId,
         public int $messageId,

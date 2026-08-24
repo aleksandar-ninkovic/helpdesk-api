@@ -59,6 +59,12 @@ class CannedResponseRenderer
         'tenant.address',
     ];
 
+    /**
+     * Fills a saved reply's placeholders for one conversation and agent.
+     *
+     * @return string the body with every known token substituted, and any
+     *                unknown one stripped rather than left showing braces
+     */
     public function render(CannedResponse $response, Conversation $conversation, User $agent): string
     {
         return $this->renderTemplate($response->body, $conversation, $agent);

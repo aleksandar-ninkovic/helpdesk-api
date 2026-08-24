@@ -11,8 +11,15 @@ use ZBateson\MailMimeParser\Message as MimeMessage;
  */
 class EmailParser
 {
+    /** @param  QuotedText  $quoted  splits the reply from the thread quoted beneath it */
     public function __construct(private MailMimeParser $parser = new MailMimeParser) {}
 
+    /**
+     * Turns raw MIME into the pieces ingestion needs.
+     *
+     * @param  string  $raw  the complete original message, headers and all
+     * @return ParsedEmail addresses, subject, body and attachments
+     */
     public function parse(string $raw): ParsedEmail
     {
         $message = $this->parser->parse($raw, false);
@@ -72,6 +79,12 @@ class EmailParser
         return $attachments;
     }
 
+    /**
+     * The sender's display name, when the From header carries one.
+     *
+     * @return ?string null rather than the address, so a caller can fall back
+     *                 deliberately instead of greeting someone by their email
+     */
     private function fromName(MimeMessage $message): ?string
     {
         $from = $message->getHeader('From');
@@ -154,6 +167,10 @@ class EmailParser
         return $id === '' ? null : $id;
     }
 
+    /**
+     * The best plain-text body available, falling back to stripping the HTML
+     * part when a client sent no text alternative.
+     */
     private function readableText(?string $text, ?string $html): string
     {
         if ($text !== null && trim($text) !== '') {

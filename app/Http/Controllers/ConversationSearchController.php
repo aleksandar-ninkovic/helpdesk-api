@@ -10,6 +10,13 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class ConversationSearchController extends Controller
 {
+    /**
+     * Full-text search across the tenant's conversations.
+     *
+     * The index supplies ids and highlights; the conversations themselves are
+     * re-read from the database and re-filtered by what this agent may see, so
+     * a stale or over-broad index cannot widen access.
+     */
     public function __invoke(Request $request, ConversationSearch $search): AnonymousResourceCollection
     {
         $validated = $request->validate([

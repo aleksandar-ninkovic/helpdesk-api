@@ -8,6 +8,12 @@ use Illuminate\Validation\Rule;
 
 class StoreTagRequest extends FormRequest
 {
+    /**
+     * Whether the caller may make this request at all.
+     *
+     * Deferred to the controller, which checks 'create' or 'update' depending on
+     * which action is running.
+     */
     public function authorize(): bool
     {
         return true;
@@ -32,6 +38,10 @@ class StoreTagRequest extends FormRequest
         ];
     }
 
+    /**
+     * Normalises the name before the rules run, so the uniqueness check
+     * compares what will actually be stored rather than what was typed.
+     */
     protected function prepareForValidation(): void
     {
         if ($this->has('name')) {

@@ -28,6 +28,13 @@ class TouchLastSeen
      */
     private const WINDOW_MINUTES = 5;
 
+    /**
+     * Records that the signed-in user was active, at most once per window.
+     *
+     * Throttled so the column does not put an UPDATE in front of every read to
+     * answer a question asked once a month, and written without touching
+     * updated_at so an audit trail does not show every user edited constantly.
+     */
     public function handle(Request $request, Closure $next): Response
     {
         $user = $request->user();
@@ -41,6 +48,11 @@ class TouchLastSeen
         return $next($request);
     }
 
+    /**
+     * Whether the stored timestamp is old enough to be worth rewriting.
+     *
+     * @return bool true when it is null or older than the throttle window
+     */
     private function isStale(mixed $lastSeen): bool
     {
         return $lastSeen === null

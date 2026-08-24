@@ -28,6 +28,12 @@ class CannedResponse extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
+    /**
+     * Whether this is the tenant's wording rather than one agent's.
+     *
+     * @return bool true when it belongs to nobody in particular, which is how
+     *              a shared response is stored
+     */
     public function isShared(): bool
     {
         return $this->user_id === null;

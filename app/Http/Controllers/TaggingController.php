@@ -19,6 +19,12 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
  */
 class TaggingController extends Controller
 {
+    /**
+     * Applies a tag to a conversation, by name.
+     *
+     * @return AnonymousResourceCollection the subject's tags after the change,
+     *                                     so a caller need not refetch
+     */
     public function storeOnConversation(Request $request, Conversation $conversation): AnonymousResourceCollection
     {
         $this->authorize('update', $conversation);
@@ -26,6 +32,7 @@ class TaggingController extends Controller
         return $this->apply($request, $conversation);
     }
 
+    /** Unapplies a tag from a conversation. The tag itself survives. */
     public function destroyOnConversation(Conversation $conversation, Tag $tag): JsonResponse
     {
         $this->authorize('update', $conversation);
@@ -33,11 +40,16 @@ class TaggingController extends Controller
         return $this->remove($conversation, $tag);
     }
 
+    /**
+     * Applies a tag to a contact — `VIP` and the like, which follow the person
+     * rather than one conversation.
+     */
     public function storeOnContact(Request $request, Contact $contact): AnonymousResourceCollection
     {
         return $this->apply($request, $contact);
     }
 
+    /** Unapplies a tag from a contact. */
     public function destroyOnContact(Contact $contact, Tag $tag): JsonResponse
     {
         return $this->remove($contact, $tag);
@@ -76,6 +88,11 @@ class TaggingController extends Controller
         return TagResource::collection($subject->fresh()->tags);
     }
 
+    /**
+     * Detaches a tag from whatever carries it.
+     *
+     * @param  Model  $subject  a Conversation or a Contact — both use HasTags
+     */
     private function remove(Model $subject, Tag $tag): JsonResponse
     {
         $subject->tags()->detach($tag->getKey());

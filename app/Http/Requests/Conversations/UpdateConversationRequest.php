@@ -10,6 +10,11 @@ use Illuminate\Validation\Rule;
 
 class UpdateConversationRequest extends FormRequest
 {
+    /**
+     * Whether the caller may make this request at all.
+     *
+     * Deferred to the controller, which checks 'update' against the conversation.
+     */
     public function authorize(): bool
     {
         return true;

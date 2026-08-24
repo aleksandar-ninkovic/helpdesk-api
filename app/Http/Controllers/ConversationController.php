@@ -10,6 +10,14 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class ConversationController extends Controller
 {
+    /**
+     * The conversations this agent may see, newest activity first.
+     *
+     * Narrowed by scopeVisibleTo rather than by a policy: which conversations
+     * exist for you is a filtering question, and a policy would have to be
+     * asked per row. Optional inbox, status and assignee filters come from the
+     * query string.
+     */
     public function index(Request $request): AnonymousResourceCollection
     {
         $conversations = Conversation::query()
@@ -24,6 +32,7 @@ class ConversationController extends Controller
         return ConversationResource::collection($conversations);
     }
 
+    /** One conversation with its full message thread, oldest first. */
     public function show(Request $request, Conversation $conversation): ConversationResource
     {
         $this->authorize('view', $conversation);
@@ -39,6 +48,10 @@ class ConversationController extends Controller
         return ConversationResource::make($conversation);
     }
 
+    /**
+     * Changes status, priority or assignee. Nothing else about a conversation
+     * is editable — the subject and its messages are the record.
+     */
     public function update(UpdateConversationRequest $request, Conversation $conversation): ConversationResource
     {
         $this->authorize('update', $conversation);

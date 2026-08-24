@@ -20,6 +20,10 @@ use Illuminate\Http\Request;
  */
 class SignaturePreviewController extends Controller
 {
+    /**
+     * @return JsonResponse `data.signature` is the rendered sign-off, or null
+     *                      when this inbox has none
+     */
     public function __invoke(
         Request $request,
         Conversation $conversation,

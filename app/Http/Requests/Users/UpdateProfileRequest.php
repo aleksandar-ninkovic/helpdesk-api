@@ -11,10 +11,14 @@ use Illuminate\Foundation\Http\FormRequest;
  */
 class UpdateProfileRequest extends FormRequest
 {
+    /**
+     * Whether the caller may make this request at all.
+     *
+     * Always: the route resolves the subject from the session, so there is no
+     * other person's profile this could be aimed at.
+     */
     public function authorize(): bool
     {
-        // The route resolves the subject from the session, so there is no
-        // other person's profile this request could be aimed at.
         return true;
     }
 

@@ -24,6 +24,13 @@ use Throwable;
  */
 class SendOutboundReply implements ShouldQueue
 {
+    /**
+     * Sends an agent's public reply to the contact.
+     *
+     * Ignores internal notes and anything a contact wrote — the event fans out
+     * to four subscribers, and deciding what is none of your business is each
+     * subscriber's job.
+     */
     public function handle(MessageRecorded $event): void
     {
         // Internal notes stay internal, and inbound mail must never be echoed

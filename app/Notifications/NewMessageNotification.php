@@ -18,6 +18,7 @@ class NewMessageNotification extends Notification implements ShouldQueue
 {
     use Queueable;
 
+    /** @param  Message  $message  already loaded, since the listener has it */
     public function __construct(
         public string $tenantSlug,
         public int $conversationId,
@@ -35,6 +36,13 @@ class NewMessageNotification extends Notification implements ShouldQueue
         return ['mail'];
     }
 
+    /**
+     * Tells a colleague there is something new on a conversation.
+     *
+     * Carries a short preview and a link to the thread rather than the whole
+     * message — enough to judge whether it needs picking up now, without
+     * putting a full copy of the body in a second inbox.
+     */
     public function toMail(object $notifiable): MailMessage
     {
         $url = sprintf(

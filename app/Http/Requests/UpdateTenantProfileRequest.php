@@ -6,10 +6,14 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateTenantProfileRequest extends FormRequest
 {
+    /**
+     * Whether the caller may make this request at all.
+     *
+     * Deferred to the controller, which holds the resolved tenant and checks
+     * 'administer' against it.
+     */
     public function authorize(): bool
     {
-        // Deferred to the controller, which holds the resolved tenant and
-        // checks 'administer' against it — the same shape business hours use.
         return true;
     }
 

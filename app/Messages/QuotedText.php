@@ -166,6 +166,12 @@ class QuotedText
         return null;
     }
 
+    /**
+     * Whether a line is part of a quoted thread or empty.
+     *
+     * Blank lines count as quoted so a gap between quoted blocks does not end
+     * the quote early and leave half the thread in the visible body.
+     */
     private function isQuotedOrBlank(string $line): bool
     {
         return trim($line) === '' || preg_match('/^\s{0,3}>/u', $line) === 1;

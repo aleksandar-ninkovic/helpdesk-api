@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\Notification;
  */
 class TenantProvisioningController extends Controller
 {
+    /** Every tenant on the platform. Platform staff only, on the central domain. */
     public function index(): AnonymousResourceCollection
     {
         $this->authorize('viewAny', Tenant::class);

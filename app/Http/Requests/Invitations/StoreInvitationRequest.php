@@ -12,6 +12,11 @@ use Illuminate\Validation\Validator;
 
 class StoreInvitationRequest extends FormRequest
 {
+    /**
+     * Whether the caller may make this request at all.
+     *
+     * Deferred to the controller, which checks 'create' against the policy.
+     */
     public function authorize(): bool
     {
         return true;
@@ -36,6 +41,11 @@ class StoreInvitationRequest extends FormRequest
         ];
     }
 
+    /**
+     * Adds the two checks that need a query rather than a rule: that the
+     * address does not already hold an account here, and that it does not
+     * already have an invitation pending.
+     */
     public function withValidator(Validator $validator): void
     {
         $validator->after(function (Validator $validator) {

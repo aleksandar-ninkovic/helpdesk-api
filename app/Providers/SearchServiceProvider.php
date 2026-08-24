@@ -13,6 +13,12 @@ use OpenSearch\GuzzleClientFactory;
 
 class SearchServiceProvider extends ServiceProvider
 {
+    /**
+     * Binds the search ports to an adapter, chosen by config.
+     *
+     * The indirection is what keeps OpenSearch liftable: nothing outside this
+     * provider names a concrete implementation.
+     */
     public function register(): void
     {
         // One instance behind both interfaces: the read and write sides share

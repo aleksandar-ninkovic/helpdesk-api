@@ -22,6 +22,14 @@ class ReindexSearch extends Command
 
     protected $description = 'Rebuild the search index from the database';
 
+    /**
+     * Rebuilds the search index from MariaDB, which is the source of record.
+     *
+     * Safe to run at any time: everything the index holds is derived, so the
+     * worst case of a bad index is this command rather than data loss.
+     *
+     * @return int self::SUCCESS
+     */
     public function handle(MessageIndexer $indexer): int
     {
         if ($this->option('fresh')) {

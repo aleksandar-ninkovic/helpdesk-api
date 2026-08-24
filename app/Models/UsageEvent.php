@@ -27,6 +27,9 @@ class UsageEvent extends Model
 
     protected $fillable = ['metric', 'quantity', 'occurred_at', 'idempotency_key'];
 
+    /**
+     * @return array<string, string>
+     */
     protected function casts(): array
     {
         return [

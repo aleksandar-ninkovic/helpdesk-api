@@ -35,6 +35,9 @@ class Attachment extends Model
         'content_id',
     ];
 
+    /**
+     * @return array<string, string>
+     */
     protected function casts(): array
     {
         return ['size_bytes' => 'integer'];
@@ -48,6 +51,13 @@ class Attachment extends Model
         return $this->belongsTo(Message::class);
     }
 
+    /**
+     * Whether this file is part of the message body rather than an attachment
+     * to it — an embedded image referenced by its content id.
+     *
+     * @return bool true for inline parts, which the UI lists separately or
+     *              not at all
+     */
     public function isInline(): bool
     {
         return $this->disposition === self::DISPOSITION_INLINE;

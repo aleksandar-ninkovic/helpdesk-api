@@ -9,6 +9,11 @@ use Illuminate\Validation\Rule;
 
 class StoreInboxRequest extends FormRequest
 {
+    /**
+     * Whether the caller may make this request at all.
+     *
+     * Deferred to the controller, which checks 'create' against the policy.
+     */
     public function authorize(): bool
     {
         return true;

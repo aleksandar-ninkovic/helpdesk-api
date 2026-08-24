@@ -12,6 +12,10 @@ namespace App\Mail\Ingestion;
  */
 final readonly class ParsedAttachment
 {
+    /**
+     * @param  ?string  $contentId  set for inline images, which belong to the
+     *                              body rather than being files in their own right
+     */
     public function __construct(
         public string $filename,
         public ?string $mimeType,
