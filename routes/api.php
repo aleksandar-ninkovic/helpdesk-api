@@ -11,6 +11,7 @@ use App\Http\Controllers\InboundMailController;
 use App\Http\Controllers\InboxController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\MessageController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SignaturePreviewController;
 use App\Http\Controllers\TagController;
@@ -49,6 +50,11 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy']);
+
+    // Your own notifications. No {user} in the path for the same reason as
+    // the profile route: the subject is whoever holds the session.
+    Route::get('/notifications', [NotificationController::class, 'index']);
+    Route::post('/notifications/read', [NotificationController::class, 'readAll']);
 
     // Your own details. No {user} in the path: the subject is the session, so
     // there is nobody else this could be pointed at.

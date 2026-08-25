@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
@@ -33,6 +34,7 @@ class User extends Authenticatable
         'last_name',
         'email',
         'phone',
+        'email_notifications',
         'password',
         'role',
         'deactivated_at',
@@ -61,6 +63,7 @@ class User extends Authenticatable
             'role' => UserRole::class,
             'deactivated_at' => 'datetime',
             'last_seen_at' => 'datetime',
+            'email_notifications' => 'boolean',
         ];
     }
 
@@ -176,6 +179,24 @@ class User extends Authenticatable
     public function inboxes(): BelongsToMany
     {
         return $this->belongsToMany(Inbox::class)->withTimestamps();
+    }
+
+    /**
+     * This tenant's notifications for this person, newest first.
+     *
+     * Overridden from HasDatabaseNotifications, which hardcodes the framework's
+     * DatabaseNotification — a model with no tenant column and no global scope.
+     * Redeclaring it here is what makes App\Models\Notification the class both
+     * the reads *and* the database channel's writes go through, so tenant_id is
+     * stamped on the way in and filtered on the way out.
+     *
+     * readNotifications() and unreadNotifications() call this, so they follow.
+     *
+     * @return MorphMany<Notification, $this>
+     */
+    public function notifications(): MorphMany
+    {
+        return $this->morphMany(Notification::class, 'notifiable')->latest();
     }
 
     /**

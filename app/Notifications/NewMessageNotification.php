@@ -29,11 +29,43 @@ class NewMessageNotification extends Notification implements ShouldQueue
     ) {}
 
     /**
+     * In-app always; email only if this person asked for it.
+     *
+     * Off by default deliberately: an agent lives in this application all day,
+     * and mailing them about something already on their screen is noise. Email
+     * is the fallback for when they are not here.
+     *
      * @return array<int, string>
      */
     public function via(object $notifiable): array
     {
-        return ['mail'];
+        return $notifiable->email_notifications === true
+            ? ['database', 'mail']
+            : ['database'];
+    }
+
+    /**
+     * What the notification list is built from.
+     *
+     * Ids and the author's name only — no message body. The list resolves the
+     * conversation at read time, the way the audit log resolves its actor, so
+     * this table stays out of the personal-data inventory and an erased
+     * contact disappears from it without anything being rewritten.
+     *
+     * The subject is here rather than resolved because it is already carried
+     * for the mail body, and a notification whose subject changed after the
+     * fact would be confusing rather than accurate.
+     *
+     * @return array<string, mixed>
+     */
+    public function toDatabase(object $notifiable): array
+    {
+        return [
+            'conversation_id' => $this->conversationId,
+            'subject' => $this->subject,
+            'author_name' => $this->authorName,
+            'visibility' => $this->visibility->value,
+        ];
     }
 
     /**
