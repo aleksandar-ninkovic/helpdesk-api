@@ -216,4 +216,35 @@ class ReplyDomainTest extends TestCase
             'a guessed inbox id must not resolve to anything'
         );
     }
+
+    public function test_a_reply_to_a_merged_conversations_address_lands_on_the_winner(): void
+    {
+        $tenant = Tenant::factory()->create(['slug' => 'acme']);
+        $inbox = $this->inboxFor($tenant, 'support@acme.test');
+
+        // One contact, two threads — which is the situation a merge exists to
+        // tidy up. Built here rather than through conversationIn() twice,
+        // because that helper creates a contact and the address is unique.
+        $winner = $this->conversationIn($tenant, $inbox);
+        $loser = $this->asTenant($tenant, fn () => Conversation::factory()
+            ->inInbox($inbox)
+            ->from($winner->contact)
+            ->create());
+
+        // The merge has already happened; the customer never saw it.
+        $this->asTenant(
+            $tenant,
+            fn () => $loser->forceFill(['merged_into_id' => $winner->getKey()])->save()
+        );
+
+        $before = $this->asTenant($tenant, fn () => $winner->messages()->count());
+
+        // The address in their mailbox still names the conversation that is
+        // now a tombstone. This is the entire reason that row is kept, and it
+        // goes through the real pipeline rather than through resolveMerged().
+        $this->deliver("support+c{$loser->id}@acme.test", 'merged-reply@example.com');
+
+        $this->assertSame($before + 1, $this->asTenant($tenant, fn () => $winner->fresh()->messages()->count()));
+        $this->assertSame(0, $this->asTenant($tenant, fn () => $loser->fresh()->messages()->count()));
+    }
 }

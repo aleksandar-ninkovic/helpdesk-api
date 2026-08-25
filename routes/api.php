@@ -115,6 +115,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/conversations', [ConversationController::class, 'index']);
     Route::get('/conversations/{conversation}', [ConversationController::class, 'show']);
     Route::patch('/conversations/{conversation}', [ConversationController::class, 'update']);
+    // Other open threads from the same contact — the signal that makes merging
+    // discoverable without making it automatic.
+    Route::get('/conversations/{conversation}/siblings', [ConversationController::class, 'siblings']);
+    Route::post('/conversations/{conversation}/merge', [ConversationController::class, 'merge']);
     Route::post('/conversations/{conversation}/messages', [MessageController::class, 'store']);
     // What the composer will append, already rendered. Behind the same
     // authorization as replying, since that is the only thing it is for.

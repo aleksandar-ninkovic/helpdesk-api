@@ -24,6 +24,7 @@ class Conversation extends Model
     protected $fillable = [
         'inbox_id',
         'contact_id',
+        'merged_into_id',
         'assignee_id',
         'subject',
         'status',
@@ -88,5 +89,65 @@ class Conversation extends Model
         }
 
         $query->whereIn('inbox_id', $user->inboxes()->select('inboxes.id'));
+    }
+
+    /**
+     * The conversation this one was folded into, if it was.
+     *
+     * @return BelongsTo<Conversation, $this>
+     */
+    public function mergedInto(): BelongsTo
+    {
+        return $this->belongsTo(Conversation::class, 'merged_into_id');
+    }
+
+    /** Whether this is a tombstone left behind by a merge. */
+    public function isMerged(): bool
+    {
+        return $this->merged_into_id !== null;
+    }
+
+    /**
+     * Follows the merge chain to the conversation that actually holds the
+     * messages now.
+     *
+     * Iterative rather than recursive, and bounded: A merged into B merged
+     * into C is legitimate, but a cycle would hang the request, and this runs
+     * on the inbound mail path where nobody is watching.
+     */
+    public function resolveMerged(): self
+    {
+        $conversation = $this;
+        $seen = [];
+
+        while ($conversation->merged_into_id !== null) {
+            if (isset($seen[$conversation->merged_into_id])) {
+                break;
+            }
+
+            $seen[$conversation->merged_into_id] = true;
+            $next = $conversation->mergedInto;
+
+            if ($next === null) {
+                break;
+            }
+
+            $conversation = $next;
+        }
+
+        return $conversation;
+    }
+
+    /**
+     * Conversations a person would expect to see in a list.
+     *
+     * Tombstones are excluded: their messages live on the winner now, so
+     * showing them would be showing an empty thread.
+     *
+     * @param  Builder<$this>  $query
+     */
+    public function scopeNotMerged(Builder $query): void
+    {
+        $query->whereNull('merged_into_id');
     }
 }

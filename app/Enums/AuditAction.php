@@ -32,6 +32,7 @@ enum AuditAction: string
     case InboxDeleted = 'inbox.deleted';
     case TagDeleted = 'tag.deleted';
     case TagMerged = 'tag.merged';
+    case ConversationMerged = 'conversation.merged';
     case BusinessHoursUpdated = 'business_hours.updated';
     case TenantProfileUpdated = 'tenant.profile_updated';
     case CannedResponsePromoted = 'canned_response.promoted';

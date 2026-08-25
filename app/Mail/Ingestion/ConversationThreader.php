@@ -33,7 +33,7 @@ class ConversationThreader
      */
     public function resolve(ParsedEmail $email, Inbox $inbox, Contact $contact): Conversation
     {
-        $parent = $this->parentConversation($email);
+        $parent = $this->parentConversation($email)?->resolveMerged();
 
         // A reply pulls its conversation back into the queue — unless it was
         // closed, which is the one status meaning "this is finished". Replying
@@ -58,6 +58,10 @@ class ConversationThreader
 
     /**
      * Walks In-Reply-To and References back to a message we sent.
+     *
+     * May return a conversation that has since been merged away; the caller
+     * resolves that, because a tagged reply address handed out before a merge
+     * is still sitting in someone's mailbox and has to keep working.
      *
      * @return ?Conversation null when no referenced id matches, which is how a
      *                       genuinely new thread is recognised
