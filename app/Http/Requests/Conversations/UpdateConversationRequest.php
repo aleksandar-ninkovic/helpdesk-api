@@ -28,8 +28,10 @@ class UpdateConversationRequest extends FormRequest
         return [
             'status' => ['sometimes', Rule::enum(ConversationStatus::class)],
             'priority' => ['sometimes', Rule::enum(ConversationPriority::class)],
-            // Nullable because unassigning is a normal action. Scoped for the
-            // same reason as inbox_id in StoreConversationRequest.
+            // Nullable because unassigning is a normal action, and scoped
+            // explicitly: exists() builds its own query and so runs outside
+            // TenantScope, which would otherwise let one tenant assign a
+            // conversation to another tenant's agent.
             'assignee_id' => [
                 'sometimes',
                 'nullable',
