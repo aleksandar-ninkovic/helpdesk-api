@@ -78,7 +78,7 @@ class BusinessScheduleTest extends TestCase
     {
         $tenant = $this->officeHours();
 
-        // 07:30 UTC is 09:30 in Belgrade in August — open there, and the
+        // 07:30 UTC is 09:30 in Belgrade in August: open there, and the
         // middle of the night in UTC terms. Anything comparing wall clocks
         // without converting gets this wrong.
         $this->assertTrue($tenant->schedule()->isOpenAt(
@@ -132,7 +132,7 @@ class BusinessScheduleTest extends TestCase
         $schedule = $tenant->schedule();
 
         $this->assertTrue($schedule->isOpenAt(CarbonImmutable::parse('2026-08-17 23:00', 'Europe/Belgrade')));
-        // Tuesday, small hours — still inside Monday's interval.
+        // Tuesday, small hours: still inside Monday's interval.
         $this->assertTrue($schedule->isOpenAt(CarbonImmutable::parse('2026-08-18 01:00', 'Europe/Belgrade')));
         $this->assertFalse($schedule->isOpenAt(CarbonImmutable::parse('2026-08-18 03:00', 'Europe/Belgrade')));
     }
@@ -174,7 +174,7 @@ class BusinessScheduleTest extends TestCase
         $globex = Tenant::factory()->create(['slug' => 'globex', 'timezone' => 'Europe/Belgrade']);
 
         // Asked about acme while globex is the resolved tenant. The scope
-        // would return no rows, and no rows reads as "closed" — a wrong answer
+        // would return no rows, and no rows reads as "closed": a wrong answer
         // rather than an error.
         $open = $this->asTenant($globex, fn () => $acme->schedule()->isOpenAt(
             CarbonImmutable::parse('2026-08-19 10:00', 'Europe/Belgrade')

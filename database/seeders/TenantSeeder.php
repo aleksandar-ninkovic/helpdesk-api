@@ -38,7 +38,7 @@ class TenantSeeder extends Seeder
             $tenant = Tenant::firstOrCreate(['slug' => $attributes['slug']], $attributes);
 
             // Seeding runs in the console, where no tenant is resolved from a
-            // request — so the context has to be set explicitly, exactly as a
+            // request, so the context has to be set explicitly, exactly as a
             // queued job would have to.
             app(TenantContext::class)->runFor($tenant, function () use ($tenant) {
                 $this->seedTenant($tenant);

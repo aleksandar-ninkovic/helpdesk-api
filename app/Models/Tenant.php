@@ -31,7 +31,7 @@ class Tenant extends Model
      * The name to put in front of customers.
      *
      * Falls back to the workspace name, because most tenants will never set
-     * this and "Acme" at the foot of an email is fine — the column exists for
+     * this and "Acme" at the foot of an email is fine: the column exists for
      * the ones where it is not.
      */
     public function publicName(): string

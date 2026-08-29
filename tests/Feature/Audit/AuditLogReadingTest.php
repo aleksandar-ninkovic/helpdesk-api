@@ -121,7 +121,7 @@ class AuditLogReadingTest extends TestCase
             ->getJson($this->urlFor($acme, '/api/audit-log'))
             ->assertOk();
 
-        // Not "an empty log is fine" — globex wrote an entry, and acme's admin
+        // Not "an empty log is fine": globex wrote an entry, and acme's admin
         // must not be able to see that it exists.
         $response->assertJsonCount(0, 'data');
         $this->assertSame(1, AuditLog::acrossAllTenants()->count());

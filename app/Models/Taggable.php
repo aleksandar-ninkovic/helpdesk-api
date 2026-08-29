@@ -31,7 +31,7 @@ class Taggable extends Model
     }
 
     /**
-     * Whatever carries the tag — a Conversation or a Contact today.
+     * Whatever carries the tag: a Conversation or a Contact today.
      *
      * @return MorphTo<Model, $this>
      */

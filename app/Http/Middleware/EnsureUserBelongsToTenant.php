@@ -17,7 +17,7 @@ use Symfony\Component\HttpFoundation\Response;
  *
  * The no-tenant case is not. The central domain deliberately resolves no
  * tenant, which switches off TenantScope so operator tooling and jobs can
- * read across tenants — and a tenant owner or admin reaching a request in
+ * read across tenants, and a tenant owner or admin reaching a request in
  * that state also switches off Conversation::scopeVisibleTo, since it doesn't
  * narrow for full-access users. Those two correct behaviours compose into a
  * cross-tenant read. Tenant users therefore have no business on the central
@@ -29,7 +29,7 @@ class EnsureUserBelongsToTenant
     public function __construct(protected TenantContext $context) {}
 
     /**
-     * Refuses a request whose user does not belong to the resolved tenant —
+     * Refuses a request whose user does not belong to the resolved tenant:
      * including a tenant-bound user reaching a request with no tenant at all.
      *
      * That last case is the one that matters: it is half of the fix for the

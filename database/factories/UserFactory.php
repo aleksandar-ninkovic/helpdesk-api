@@ -48,8 +48,8 @@ class UserFactory extends Factory
 
     /**
      * Platform staff belong to no tenant, so build these *outside* any
-     * TenantContext. Setting tenant_id null here can't prevent the stamp —
-     * BelongsToTenant fills exactly when the column is null — so creating one
+     * TenantContext. Setting tenant_id null here can't prevent the stamp.
+     * BelongsToTenant fills exactly when the column is null, so creating one
      * inside a tenant context throws from assertRoleMatchesTenancy, which is
      * the intended signal rather than a snag to work around.
      */

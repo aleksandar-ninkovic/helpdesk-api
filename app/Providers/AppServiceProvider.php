@@ -34,7 +34,7 @@ class AppServiceProvider extends ServiceProvider
         // aliases rather than class names, so moving or renaming a model
         // doesn't orphan existing rows. enforceMorphMap (rather than morphMap)
         // makes an unregistered morphable throw instead of silently writing an
-        // FQCN — which matters most for the audit log, where a row that cannot
+        // FQCN, which matters most for the audit log, where a row that cannot
         // be resolved back to its subject is a row that answers nothing.
         Relation::enforceMorphMap([
             'canned_response' => CannedResponse::class,

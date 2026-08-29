@@ -18,7 +18,7 @@ use Illuminate\Support\Collection;
  * direction nobody notices until an SLA is measured against it.
  *
  * Stored times are local wall clock. A team that opens at nine opens at nine
- * all year — it is the UTC instant that moves across a DST boundary, not them,
+ * all year: it is the UTC instant that moves across a DST boundary, not them,
  * and storing UTC would freeze one side of that into the data.
  */
 class BusinessSchedule
@@ -146,8 +146,8 @@ class BusinessSchedule
         //
         // Scoped by the tenant this schedule is *for*, through the named
         // escape hatch, rather than by whichever tenant happens to be current.
-        // They are usually the same; when they aren't — a console command, a
-        // job running for another tenant — the global scope would return no
+        // They are usually the same; when they aren't: a console command, a
+        // job running for another tenant: the global scope would return no
         // rows, and no rows reads as "closed" rather than as an error.
         return $this->hours ??= BusinessHour::acrossAllTenants()
             ->where('tenant_id', $this->tenant->getKey())

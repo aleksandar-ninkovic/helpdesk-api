@@ -9,8 +9,8 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Guards the inbound mail endpoint with a shared secret.
  *
- * The endpoint has to be public — a mail provider can't authenticate as a
- * user — so this is the only thing standing between the internet and the
+ * The endpoint has to be public: a mail provider can't authenticate as a
+ * user, so this is the only thing standing between the internet and the
  * ability to inject messages into any tenant's conversations.
  *
  * An unset secret refuses everything rather than allowing everything, so an
@@ -21,9 +21,9 @@ class VerifyInboundMailSecret
     /**
      * Guards the inbound-mail webhook with a shared secret.
      *
-     * That route is necessarily unauthenticated and on the central domain — a
+     * That route is necessarily unauthenticated and on the central domain: a
      * provider posts every tenant's mail to one URL and knows nothing about
-     * subdomains — so this stands in for a session. Compared in constant time,
+     * subdomains, so this stands in for a session. Compared in constant time,
      * because a timing-variable compare on a fixed secret is a slow leak of it.
      */
     public function handle(Request $request, Closure $next): Response

@@ -6,7 +6,7 @@ use App\Models\Inbox;
 use App\Models\User;
 
 /**
- * Access within a tenant. Cross-tenant access isn't checked here — TenantScope
+ * Access within a tenant. Cross-tenant access isn't checked here. TenantScope
  * makes another tenant's inbox unloadable in the first place, so a policy that
  * re-checked it would be dead code hiding the real rule.
  */

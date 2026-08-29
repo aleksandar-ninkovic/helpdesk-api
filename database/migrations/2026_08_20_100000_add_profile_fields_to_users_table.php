@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
  *
  * `name` stays the source of truth for display. Composing it from the parts
  * instead would break every person with one name, and every culture that puts
- * the family name first — and `name` is already load-bearing, resolving the
+ * the family name first, and `name` is already load-bearing, resolving the
  * actor on an audit entry and the author on a message. These are additions to
  * it, not a replacement for it.
  *
@@ -27,7 +27,7 @@ return new class extends Migration
             $table->string('first_name')->nullable()->after('name');
             $table->string('last_name')->nullable()->after('first_name');
 
-            // Internal only. Staff reaching each other — never rendered to a
+            // Internal only. Staff reaching each other: never rendered to a
             // contact, and deliberately absent from CannedResponseRenderer's
             // token list, where the customer-facing templates draw from.
             $table->string('phone', 32)->nullable()->after('email');

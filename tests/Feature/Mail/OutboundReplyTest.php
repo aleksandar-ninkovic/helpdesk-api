@@ -187,7 +187,7 @@ class OutboundReplyTest extends TestCase
         $conversation = $this->conversationWithInbound();
         $tagged = ReplyAddress::for($this->support, $conversation);
 
-        // No In-Reply-To, no References — the case where header threading has
+        // No In-Reply-To, no References: the case where header threading has
         // nothing to work with and the tag is the only signal.
         $raw = implode("\r\n", [
             'From: Ana Petrovic <ana@example.com>',
@@ -209,7 +209,7 @@ class OutboundReplyTest extends TestCase
         $conversations = $this->asTenant($this->acme, fn () => Conversation::with('messages')->get());
 
         $this->assertCount(1, $conversations, 'the tag alone must be enough to thread');
-        // The original inbound plus this one — no second conversation.
+        // The original inbound plus this one: no second conversation.
         $this->assertCount(2, $conversations->sole()->messages);
     }
 
@@ -243,7 +243,7 @@ class OutboundReplyTest extends TestCase
             'the tagged conversation in globex must not have gained the message'
         );
 
-        // It landed in acme instead, as a conversation of its own — the tag
+        // It landed in acme instead, as a conversation of its own: the tag
         // was ignored because it names nothing visible from this tenant.
         $this->assertCount(1, $this->asTenant($this->acme, fn () => Conversation::all()));
     }
@@ -254,7 +254,7 @@ class OutboundReplyTest extends TestCase
         $conversation = $this->conversationWithInbound();
 
         // A plus address is something people use for their own filtering, so an
-        // unfamiliar tag is not an error — it just isn't a signal.
+        // unfamiliar tag is not an error: it just isn't a signal.
         $raw = implode("\r\n", [
             'From: Ana Petrovic <ana@example.com>',
             'To: support+newsletters@acme.test',

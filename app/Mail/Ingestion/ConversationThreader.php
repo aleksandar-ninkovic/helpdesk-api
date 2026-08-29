@@ -35,7 +35,7 @@ class ConversationThreader
     {
         $parent = $this->parentConversation($email)?->resolveMerged();
 
-        // A reply pulls its conversation back into the queue — unless it was
+        // A reply pulls its conversation back into the queue, unless it was
         // closed, which is the one status meaning "this is finished". Replying
         // to a closed thread starts a new conversation rather than resurrecting
         // it, so an ancient thread can't come back to life because someone
@@ -69,7 +69,7 @@ class ConversationThreader
     private function parentConversation(ParsedEmail $email): ?Conversation
     {
         // A tagged reply address names its conversation outright, so it beats
-        // the header chain — headers are what a client might have mangled,
+        // the header chain: headers are what a client might have mangled,
         // whereas the tag came back exactly as we sent it.
         //
         // Still resolved through a scoped query: this runs inside the tenant

@@ -7,8 +7,8 @@ use Illuminate\Support\Facades\Schema;
 /**
  * When a tenant is open, as local wall-clock times.
  *
- * A row per interval rather than a column per day, so a split shift — open
- * 09:00–13:00 and 14:00–18:00 — is two rows instead of a schema change. Days
+ * A row per interval rather than a column per day, so a split shift (open
+ * 09:00 to 13:00 and 14:00 to 18:00) is two rows instead of a schema change. Days
  * with no rows are closed, which makes "closed on Sunday" the absence of data
  * rather than a special value meaning nothing.
  *

@@ -15,7 +15,7 @@ class ProfileController extends Controller
      * *else* is UserController, where the authority rule applies.
      *
      * Not audited, deliberately. The audit log records privileged acts, and
-     * someone correcting the spelling of their own surname is not one — every
+     * someone correcting the spelling of their own surname is not one: every
      * entry like that is noise in front of the entries that matter.
      */
     public function update(UpdateProfileRequest $request): UserResource

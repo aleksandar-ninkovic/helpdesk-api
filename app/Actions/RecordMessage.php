@@ -18,13 +18,13 @@ use App\Models\User;
  *
  *  - Test factories. Message::factory()->create() appears throughout the suite,
  *    and under a model event each one would dispatch jobs that the sync driver
- *    then actually runs — notifications sent during tests about something else.
+ *    then actually runs: notifications sent during tests about something else.
  *  - The direction of the failure. Forgetting to call this means an event
  *    silently doesn't fire, which shows up in tests and does nothing in the
  *    world. A model hook plus suppression in factories and seeders fails the
  *    other way: forget to suppress and real mail reaches real people.
  *  - A row insert is not a domain event. Imports, backfills and corrections
- *    create rows without anything having been received — and mail ingestion
+ *    create rows without anything having been received, and mail ingestion
  *    will do exactly that, since a retried webhook must not re-notify everyone.
  *
  * Contrast with Message::booted(), which maintains last_message_at: that is an
@@ -64,7 +64,7 @@ class RecordMessage
          * that left before its files were stored would arrive without them.
          * Doing it here rather than after the call makes that ordering a
          * property of this action instead of something every caller has to
-         * remember — and independent of whether the queue happens to be
+         * remember, and independent of whether the queue happens to be
          * configured to hold dispatches until the transaction commits.
          */
         ?callable $then = null,
@@ -105,7 +105,7 @@ class RecordMessage
      * Applied here rather than by each caller, for the same reason the
      * attachment callback above runs here: a write path that has to be
      * remembered is one that eventually isn't. It is also why the signature
-     * ends up *in the stored body* rather than being added on the way out —
+     * ends up *in the stored body* rather than being added on the way out:
      * the message is the record of what the customer received, and a record
      * that omits half of what was sent is wrong. It follows that editing an
      * inbox's signature does not rewrite replies already sent, which is the

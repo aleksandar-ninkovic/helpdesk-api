@@ -52,7 +52,7 @@ class UsageMeteringTest extends TestCase
         $acme = Tenant::factory()->create(['slug' => 'acme']);
 
         // Not everything can name itself. Where a caller has no natural key,
-        // recording twice is the honest default — under-counting silently
+        // recording twice is the honest default: under-counting silently
         // would be worse than the risk of a duplicate.
         $this->asTenant($acme, function () {
             UsageEvent::record('api.requests', 1);

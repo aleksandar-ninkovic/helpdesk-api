@@ -47,7 +47,7 @@ class NewMessageNotification extends Notification implements ShouldQueue
     /**
      * What the notification list is built from.
      *
-     * Ids and the author's name only — no message body. The list resolves the
+     * Ids and the author's name only: no message body. The list resolves the
      * conversation at read time, the way the audit log resolves its actor, so
      * this table stays out of the personal-data inventory and an erased
      * contact disappears from it without anything being rewritten.
@@ -72,7 +72,7 @@ class NewMessageNotification extends Notification implements ShouldQueue
      * Tells a colleague there is something new on a conversation.
      *
      * Carries a short preview and a link to the thread rather than the whole
-     * message — enough to judge whether it needs picking up now, without
+     * message: enough to judge whether it needs picking up now, without
      * putting a full copy of the body in a second inbox.
      */
     public function toMail(object $notifiable): MailMessage

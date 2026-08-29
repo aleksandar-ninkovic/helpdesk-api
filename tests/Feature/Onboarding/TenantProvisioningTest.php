@@ -37,7 +37,7 @@ class TenantProvisioningTest extends TestCase
 
         $tenant = Tenant::where('slug', 'initech')->sole();
 
-        // Created on the central domain, where there is no tenant context —
+        // Created on the central domain, where there is no tenant context:
         // this asserts the runFor() wrapping actually stamped it.
         $this->assertDatabaseHas('invitations', [
             'tenant_id' => $tenant->id,

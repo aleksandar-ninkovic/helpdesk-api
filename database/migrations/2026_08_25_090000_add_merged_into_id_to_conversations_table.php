@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Schema;
  * Lets one conversation be folded into another without being destroyed.
  *
  * A merged-away conversation keeps its row and points at the winner. It has to:
- * its tagged reply address — support+c7@acme.test — is already sitting in a
+ * its tagged reply address, support+c7@acme.test, is already sitting in a
  * customer's mailbox, and a reply to it after the merge must land somewhere
  * real. Deleting the row would strand every one of those, and there is no way
  * to recall an address already sent.

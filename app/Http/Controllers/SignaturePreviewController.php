@@ -11,7 +11,7 @@ use Illuminate\Http\Request;
  * What will be appended to a reply on this conversation, already rendered.
  *
  * The composer shows it so an agent knows what is going out over their name.
- * A signature they cannot see is one they cannot notice is wrong — and since
+ * A signature they cannot see is one they cannot notice is wrong, and since
  * it lands in the stored message rather than being added on the way out, "send
  * and check afterwards" means correcting a record rather than a draft.
  *

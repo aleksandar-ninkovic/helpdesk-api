@@ -93,7 +93,7 @@ class InboxController extends Controller
      * Deletes an empty inbox.
      *
      * Refuses with 409 while conversations remain, because the foreign key
-     * cascades — reorganising inboxes must not destroy history by accident.
+     * cascades: reorganising inboxes must not destroy history by accident.
      */
     public function destroy(Inbox $inbox): Response
     {

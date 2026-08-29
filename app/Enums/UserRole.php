@@ -4,7 +4,7 @@ namespace App\Enums;
 
 /**
  * Who someone is. The first three are tenant roles and require a tenant;
- * PlatformAdmin is the opposite and must have none — see
+ * PlatformAdmin is the opposite and must have none: see
  * User::assertRoleMatchesTenancy().
  */
 enum UserRole: string
@@ -46,8 +46,8 @@ enum UserRole: string
      * How much authority the role carries, for comparing two people.
      *
      * Only the ordering matters, not the numbers. PlatformAdmin sits outside
-     * this entirely — it belongs to no tenant, so it never appears on either
-     * side of a comparison — and is given the lowest rank so that a mistaken
+     * this entirely: it belongs to no tenant, so it never appears on either
+     * side of a comparison, and is given the lowest rank so that a mistaken
      * comparison denies rather than permits.
      */
     public function rank(): int

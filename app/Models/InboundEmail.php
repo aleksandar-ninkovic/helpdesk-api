@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * Deliberately not tenant-scoped: it's written before the tenant is known, and
  * a message addressed to nobody we recognise has no tenant at all. That's why
- * this doesn't use BelongsToTenant — the trait would stamp whatever context
+ * this doesn't use BelongsToTenant: the trait would stamp whatever context
  * happened to be active, which here is either none or wrong.
  */
 class InboundEmail extends Model

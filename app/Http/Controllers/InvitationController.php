@@ -34,7 +34,7 @@ class InvitationController extends Controller
     /**
      * Invites a colleague and mails them the link.
      *
-     * The plaintext token exists only for the length of this method — only its
+     * The plaintext token exists only for the length of this method: only its
      * hash is stored, so a lost invitation is reissued rather than recovered.
      */
     public function store(StoreInvitationRequest $request): JsonResponse
@@ -133,7 +133,7 @@ class InvitationController extends Controller
     }
 
     /**
-     * Looked up by hash, and scoped to the current tenant by TenantScope —
+     * Looked up by hash, and scoped to the current tenant by TenantScope:
      * a token issued by one tenant is not even visible on another's subdomain.
      */
     private function pendingInvitationOrFail(string $token): Invitation

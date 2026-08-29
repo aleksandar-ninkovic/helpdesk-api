@@ -20,7 +20,7 @@ use Tests\TestCase;
 /**
  * The audit log exists because it cannot be backfilled: every privileged action
  * taken before it shipped is gone. These cover the properties that make it
- * worth keeping — it records who, it survives the thing it describes, it does
+ * worth keeping: it records who, it survives the thing it describes, it does
  * not cross tenants, and it holds nothing about a person.
  */
 class AuditLogTest extends TestCase
@@ -111,7 +111,7 @@ class AuditLogTest extends TestCase
             ->sole();
 
         // The invitation is gone; the entry still points at where it was. That
-        // is the point — a revoked invitation leaves nothing behind but this.
+        // is the point: a revoked invitation leaves nothing behind but this.
         $this->assertSame($invitation->id, $entry->subject_id);
         $this->assertDatabaseMissing('invitations', ['id' => $invitation->id]);
     }

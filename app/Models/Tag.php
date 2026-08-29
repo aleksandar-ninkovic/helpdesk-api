@@ -50,7 +50,7 @@ class Tag extends Model
         return Str::lower(trim((string) preg_replace('/\s+/u', ' ', $name)));
     }
 
-    /** How many things carry this tag — the number that makes tidying targeted. */
+    /** How many things carry this tag: the number that makes tidying targeted. */
     public function usageCount(): int
     {
         return $this->taggables()->count();

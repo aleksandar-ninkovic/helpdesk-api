@@ -123,7 +123,7 @@ class InboxManagementTest extends TestCase
         });
 
         // The foreign key cascades, so allowing this would delete the
-        // conversations too — reorganising inboxes must not destroy history.
+        // conversations too: reorganising inboxes must not destroy history.
         $this->actingAs($this->admin)
             ->deleteJson($this->urlFor($this->tenant, "/api/inboxes/{$inbox->id}"))
             ->assertStatus(409);

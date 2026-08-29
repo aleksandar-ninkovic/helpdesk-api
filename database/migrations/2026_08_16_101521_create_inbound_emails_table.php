@@ -21,7 +21,7 @@ return new class extends Migration
             $table->foreignId('tenant_id')->nullable()->constrained()->nullOnDelete();
             $table->longText('raw');
             // From the Message-ID header. Unique so a provider redelivering the
-            // same message is a no-op rather than a duplicate conversation —
+            // same message is a no-op rather than a duplicate conversation:
             // redelivery is normal, not exceptional.
             $table->string('message_id')->nullable()->unique();
             $table->string('status')->default('pending');

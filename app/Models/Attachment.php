@@ -53,7 +53,7 @@ class Attachment extends Model
 
     /**
      * Whether this file is part of the message body rather than an attachment
-     * to it — an embedded image referenced by its content id.
+     * to it: an embedded image referenced by its content id.
      *
      * @return bool true for inline parts, which the UI lists separately or
      *              not at all
@@ -67,7 +67,7 @@ class Attachment extends Model
      * Deletes the stored bytes as well as the row.
      *
      * Kept together deliberately. A row deleted without its object leaves a
-     * file nobody can reach and nobody will remember — which is exactly what
+     * file nobody can reach and nobody will remember, which is exactly what
      * an erasure request must not leave behind, and exactly what happens when
      * the two steps live in separate places and only one gets called.
      */

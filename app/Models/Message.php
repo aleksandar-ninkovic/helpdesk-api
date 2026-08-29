@@ -44,8 +44,8 @@ class Message extends Model
     /**
      * Registers the model events this class maintains.
      *
-     * Only invariants belong here. Announcements — the things that send mail
-     * or index a document — come from App\Actions\RecordMessage instead, so
+     * Only invariants belong here. Announcements (the things that send mail
+     * or index a document) come from App\Actions\RecordMessage instead, so
      * that a factory creating a row in a test cannot trigger them.
      */
     protected static function booted(): void
@@ -53,7 +53,7 @@ class Message extends Model
         static::created(function (self $message) {
             // Keeps the denormalised sort key on conversations honest. Done
             // here rather than in a controller so every path that creates a
-            // message — API, seeder, future mail ingestion — maintains it.
+            // message, API, seeder, future mail ingestion, maintains it.
             // Internal notes count: the list is ordered by last activity, not
             // by what the contact last saw.
             $message->conversation()->update([

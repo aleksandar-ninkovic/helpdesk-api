@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Schema;
  * sets of rules on one model and a retention policy that had to tell them
  * apart anyway.
  *
- * No personal data, ever. Ids, action names and timestamps only — never a
+ * No personal data, ever. Ids, action names and timestamps only: never a
  * name, an address or a body. That is what lets an erasure request delete the
  * rows this points at and leave the log itself true but non-identifying. It
  * costs nothing now and is close to impossible to impose later, once entries
@@ -28,8 +28,8 @@ return new class extends Migration
         Schema::create('audit_logs', function (Blueprint $table) {
             $table->id();
 
-            // Nullable, because platform-level actions have no tenant resolved
-            // — provisioning a tenant, and later erasing one. TenantContext
+            // Nullable, because platform-level actions have no tenant resolved:
+            // provisioning a tenant, and later erasing one. TenantContext
             // returns null there, so a NOT NULL column would fail exactly when
             // the record matters most. TenantScope leaves these rows invisible
             // to a tenant and visible to an operator, which is correct.
@@ -46,7 +46,7 @@ return new class extends Migration
             // subject worth naming.
             $table->nullableMorphs('subject');
 
-            // Ids, enum values and counts. Never names, addresses or bodies —
+            // Ids, enum values and counts. Never names, addresses or bodies:
             // this column is the one place personal data could leak into a
             // table that must never hold any, so what goes in is decided at
             // each call site rather than by passing along whatever is handy.
@@ -57,9 +57,9 @@ return new class extends Migration
             $table->timestamp('created_at')->useCurrent();
 
             // The log is read newest-first, either whole or filtered by action.
-            // "What happened to this user?" — the question asked when someone's
-            // access is in dispute — is already served by the index
-            // nullableMorphs() puts on the subject columns.
+            // "What happened to this user?" is the question asked when
+            // someone's access is in dispute, and it is already served by the
+            // index nullableMorphs() puts on the subject columns.
             $table->index(['tenant_id', 'created_at']);
             $table->index(['tenant_id', 'action', 'created_at']);
         });

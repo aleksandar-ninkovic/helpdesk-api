@@ -9,7 +9,7 @@ use RuntimeException;
 /**
  * The single source of truth for "which tenant is this request/job for?".
  *
- * Everything else — global scopes, middleware, queued jobs — asks this
+ * Everything else, global scopes, middleware, queued jobs, asks this
  * class rather than reaching into the request or the authenticated user.
  * That keeps the answer swappable: if identity ever stops coming from a
  * session cookie (e.g. a signed token on an internal service-to-service
@@ -24,7 +24,7 @@ class TenantContext
     /**
      * Makes this the current tenant for the rest of the request or job.
      *
-     * @param  ?Tenant  $tenant  null clears it, which un-scopes every query —
+     * @param  ?Tenant  $tenant  null clears it, which un-scopes every query:
      *                           see the class docblock before doing that
      */
     public function set(?Tenant $tenant): void
@@ -82,7 +82,7 @@ class TenantContext
      * whatever was set before (even if the callback throws).
      *
      * This is the seam for contexts that have no HTTP request to resolve
-     * from — queued jobs, artisan commands, tests.
+     * from: queued jobs, artisan commands, tests.
      *
      * Careful when dispatching from inside the callback: Job::dispatch()
      * returns a PendingDispatch that only dispatches when it is destroyed, so

@@ -7,7 +7,7 @@ use App\Models\User;
 
 /**
  * Only owners and admins onboard colleagues. Cross-tenant access isn't
- * checked here — TenantScope makes another tenant's invitation unloadable,
+ * checked here. TenantScope makes another tenant's invitation unloadable,
  * so restating it would be dead code hiding the real rule.
  */
 class InvitationPolicy

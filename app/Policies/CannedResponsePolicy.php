@@ -15,7 +15,7 @@ use App\Models\User;
 class CannedResponsePolicy
 {
     /**
-     * Shared responses are the tenant's voice — the approved wording for a
+     * Shared responses are the tenant's voice: the approved wording for a
      * refund, an apology, a renewal. Letting any agent rewrite one changes
      * what every colleague sends without them knowing.
      */
@@ -48,7 +48,7 @@ class CannedResponsePolicy
      *
      * Deliberately narrower than update: an admin may decide a good snippet
      * should be everyone's, without gaining the right to rewrite an agent's
-     * private drafts. Promotion moves rather than copies — a shared response
+     * private drafts. Promotion moves rather than copies: a shared response
      * is visible to its author too, so nothing is taken away, and there is no
      * second copy to drift.
      */

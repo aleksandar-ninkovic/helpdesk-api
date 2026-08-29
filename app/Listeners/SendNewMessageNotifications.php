@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Notification;
  * Tells the people responsible for a conversation that it moved.
  *
  * Runs on the queue, so it relies on QueueTenancy having restored the tenant
- * before handle() — every query below is tenant-scoped through that, and none
+ * before handle(): every query below is tenant-scoped through that, and none
  * of them mention tenant_id.
  */
 class SendNewMessageNotifications implements ShouldQueue
@@ -53,7 +53,7 @@ class SendNewMessageNotifications implements ShouldQueue
     }
 
     /**
-     * The assignee if there is one, otherwise everyone who works that inbox —
+     * The assignee if there is one, otherwise everyone who works that inbox:
      * never the person who just wrote it.
      *
      * Owners and admins reach every inbox by role rather than by membership,

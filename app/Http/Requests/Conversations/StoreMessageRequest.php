@@ -42,7 +42,7 @@ class StoreMessageRequest extends FormRequest
             // No type restriction. A help desk receives whatever customers
             // send, and agents answer in kind; blocking by extension mostly
             // stops legitimate files while anything hostile just gets renamed.
-            // The protection that matters is at the other end — downloads are
+            // The protection that matters is at the other end: downloads are
             // forced to attachment disposition and never served as their own
             // type.
             'attachments.*' => ['file', 'max:'.$this->maxKilobytes()],

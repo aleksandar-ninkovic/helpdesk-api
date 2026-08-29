@@ -43,7 +43,7 @@ class AttachmentStore
         $path = $this->key($message, $filename);
 
         // Fails loudly. The s3 disk is configured with throw => false, which
-        // returns false on failure — a silent one here would leave a row
+        // returns false on failure: a silent one here would leave a row
         // pointing at an object that was never written, and nothing would find
         // out until someone clicked download.
         if (Storage::disk($disk)->put($path, $contents) === false) {
@@ -65,7 +65,7 @@ class AttachmentStore
     /**
      * Where the bytes go.
      *
-     * Tenant first, so everything belonging to one tenant shares a prefix —
+     * Tenant first, so everything belonging to one tenant shares a prefix,
      * which is what makes offboarding a prefix delete rather than a walk over
      * every row hoping none was missed.
      */
@@ -83,7 +83,7 @@ class AttachmentStore
     }
 
     /**
-     * Kept only for debugging convenience — the stored mime type is what
+     * Kept only for debugging convenience: the stored mime type is what
      * anything actually reads. Restricted hard because it ends up in a path.
      */
     private function safeExtension(string $filename): string

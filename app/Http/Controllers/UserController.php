@@ -18,7 +18,7 @@ class UserController extends Controller
      *
      * Active only by default, because the main caller is the conversation
      * assignee picker and offering someone who can no longer sign in would be
-     * a bug. The admin screen asks for the fuller set explicitly — the
+     * a bug. The admin screen asks for the fuller set explicitly: the
      * dangerous default is the one you have to request.
      *
      * Any authenticated member may read it: you cannot hand work to a

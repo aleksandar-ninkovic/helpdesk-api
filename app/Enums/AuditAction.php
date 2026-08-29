@@ -13,7 +13,7 @@ namespace App\Enums;
  *
  * Two questions decide whether something belongs here: would a tenant admin be
  * asked to account for it, and is it invisible afterwards? Sending a reply
- * fails the second — the message is its own evidence. Revoking an invitation
+ * fails the second: the message is its own evidence. Revoking an invitation
  * passes both: it leaves nothing behind but its absence.
  */
 enum AuditAction: string

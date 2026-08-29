@@ -45,7 +45,7 @@ class Inbox extends Model
 
     /**
      * Agents explicitly granted access. Admins reach every inbox in their
-     * tenant without appearing here — see InboxPolicy.
+     * tenant without appearing here: see InboxPolicy.
      *
      * @return BelongsToMany<User, $this>
      */

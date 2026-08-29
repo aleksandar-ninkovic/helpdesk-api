@@ -39,7 +39,7 @@ class ReindexSearch extends Command
         $indexer->ensureIndex();
 
         // No tenant is resolved in the console, and TenantScope deliberately
-        // doesn't filter in that case — so this walks every tenant. Written
+        // doesn't filter in that case, so this walks every tenant. Written
         // through the named escape hatch anyway, so a reader doesn't have to
         // know that rule to see that crossing tenants is intended here.
         $query = Message::acrossAllTenants()->with('conversation');

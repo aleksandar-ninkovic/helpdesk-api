@@ -107,7 +107,7 @@ class MergeConversationsTest extends TestCase
 
         $this->asTenant($this->acme, fn () => $new->forceFill(['merged_into_id' => $old->id])->save());
 
-        // Resolved through the pointer rather than found directly — this is
+        // Resolved through the pointer rather than found directly: this is
         // the entire reason the row is kept.
         $resolved = $this->asTenant($this->acme, fn () => Conversation::find($new->id)->resolveMerged());
 
@@ -124,7 +124,7 @@ class MergeConversationsTest extends TestCase
             Conversation::factory()->create(['inbox_id' => $inbox->id, 'contact_id' => $contact->id]),
         ]);
 
-        // A merged into B, then B merged into C — legitimate, and the address
+        // A merged into B, then B merged into C: legitimate, and the address
         // handed out for A still has to reach C.
         $this->asTenant($this->acme, function () use ($a, $b, $c) {
             $a->forceFill(['merged_into_id' => $b->id])->save();

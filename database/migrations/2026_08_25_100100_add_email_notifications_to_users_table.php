@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Schema;
  * already on their screen is noise. Email is the fallback for when they are
  * not here, and opting in is how someone says that is their situation.
  *
- * A column rather than a json preferences blob — the same reasoning as the
+ * A column rather than a json preferences blob: the same reasoning as the
  * tenant contact fields. One flag does not need a bag, and a bag makes "which
  * keys exist" unanswerable from the schema.
  */

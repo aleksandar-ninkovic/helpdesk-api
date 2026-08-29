@@ -13,8 +13,8 @@ class AttachmentController extends Controller
      * belongs to.
      *
      * Served through the application rather than a signed bucket URL. It keeps
-     * authorization in one place — the same reason search re-reads its results
-     * from the database — and means the bucket never has to be reachable from
+     * authorization in one place: the same reason search re-reads its results
+     * from the database, and means the bucket never has to be reachable from
      * a browser. A signed URL is worth adding for large files later, but it is
      * a bearer token for as long as it lives, and that is a different set of
      * trade-offs than "the session that asked is allowed to have this".

@@ -19,8 +19,8 @@ use Tests\TestCase;
 
 /**
  * Against a real cluster, because the interesting behaviour here belongs to
- * the engine — the tenant filter, field collapsing, what the analyzer matches
- * — and a fake asserting on our own query array would only prove we built the
+ * the engine: the tenant filter, field collapsing, what the analyzer matches,
+ * and a fake asserting on our own query array would only prove we built the
  * array we meant to build, not that it does anything.
  *
  * Skips itself when no cluster is reachable, so the suite still runs anywhere.

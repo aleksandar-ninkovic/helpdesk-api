@@ -55,9 +55,9 @@ class LoginRequest extends FormRequest
 
     /**
      * The central domain is the platform staff area; tenant staff sign in on
-     * their own subdomain. Only the first check is load-bearing — a tenant's
+     * their own subdomain. Only the first check is load-bearing: a tenant's
      * subdomain already can't authenticate anyone else, because TenantScope
-     * hides them from the user lookup — but stating both keeps the rule in
+     * hides them from the user lookup, but stating both keeps the rule in
      * one readable place.
      *
      * Deliberately fails with the same message as bad credentials, so this

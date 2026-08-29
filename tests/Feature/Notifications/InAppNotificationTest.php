@@ -22,7 +22,7 @@ use Tests\TestCase;
  *
  * The tenant column on the notifications table is the part worth testing hard.
  * Laravel's own table has none, so isolation would otherwise rest on every
- * query happening to go through the authenticated user — which is exactly the
+ * query happening to go through the authenticated user, which is exactly the
  * assumption that produced the central-domain leak.
  */
 class InAppNotificationTest extends TestCase
@@ -109,7 +109,7 @@ class InAppNotificationTest extends TestCase
 
         $this->inboundMessage($this->acme, $conversation);
 
-        // Still in the app as well — opting in adds a channel rather than
+        // Still in the app as well: opting in adds a channel rather than
         // swapping one for the other.
         $this->assertSame(1, $this->asTenant($this->acme, fn () => $agent->notifications()->count()));
         $this->assertCount(1, $this->sentMail());
@@ -122,7 +122,7 @@ class InAppNotificationTest extends TestCase
         $this->inboundMessage($this->acme, $conversation);
 
         // Written by the framework's database channel, through the overridden
-        // relation — which is the only reason tenant_id is set at all.
+        // relation, which is the only reason tenant_id is set at all.
         $this->assertDatabaseHas('notifications', [
             'tenant_id' => $this->acme->id,
             'notifiable_id' => $agent->id,

@@ -11,8 +11,8 @@ use RuntimeException;
  * Folds one tag into another and deletes it.
  *
  * The mechanism the rest of the tagging design leans on. Normalising names and
- * steering people toward existing tags prevents the easy duplicates — the ones
- * born of not knowing a tag already existed — but not the real ones: two
+ * steering people toward existing tags prevents the easy duplicates: the ones
+ * born of not knowing a tag already existed, but not the real ones: two
  * agents genuinely disagree about `refund` and `refund-request`, and nothing
  * settles that at the moment of typing. Vocabularies stay usable because
  * somebody tidies them, so tidying has to be cheap.

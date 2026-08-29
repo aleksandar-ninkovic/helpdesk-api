@@ -42,7 +42,7 @@ class CannedResponse extends Model
     /**
      * The tenant's shared responses plus this agent's own.
      *
-     * Everyone sees the shared set, including admins — an admin has no reason
+     * Everyone sees the shared set, including admins: an admin has no reason
      * to read another agent's private shorthand, and nothing here needs them
      * to.
      *

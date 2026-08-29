@@ -41,7 +41,7 @@ class StoreCannedResponseRequest extends FormRequest
      *
      * Not a database constraint: MySQL treats NULLs in a unique index as
      * distinct, so a unique key over (tenant_id, user_id, shortcode) would
-     * happily allow every shared response to share a shortcode — precisely
+     * happily allow every shared response to share a shortcode: precisely
      * the case that matters.
      */
     private function uniqueWithinScope(): object
@@ -61,7 +61,7 @@ class StoreCannedResponseRequest extends FormRequest
     }
 
     /**
-     * The one message worth writing by hand — the shortcode pattern, whose
+     * The one message worth writing by hand: the shortcode pattern, whose
      * default reads as a regex to the agent who tripped it.
      *
      * @return array<string, string>

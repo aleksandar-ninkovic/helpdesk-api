@@ -61,7 +61,7 @@ class UserAuthorityTest extends TestCase
         $target = $this->user();
 
         // The target does rank below them, so the rule has to also check the
-        // role being handed out — otherwise an admin grants authority they
+        // role being handed out: otherwise an admin grants authority they
         // don't have themselves, which is escalation by a longer route.
         $this->setRole($this->user('admin'), $target, UserRole::Admin)->assertForbidden();
 

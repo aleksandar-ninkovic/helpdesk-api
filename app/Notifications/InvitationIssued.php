@@ -17,15 +17,15 @@ use Illuminate\Notifications\Notification;
  * to where it's sent from: tenant provisioning runs on the central domain,
  * where no tenant is resolved, so the payload carries a null tenant and a
  * worker re-reading the invitation by id would do it unscoped. Copying what
- * the mail needs at dispatch sidesteps that, and keeps the plaintext token —
- * which exists nowhere else — out of a database round trip.
+ * the mail needs at dispatch sidesteps that, and keeps the plaintext token,
+ * which exists nowhere else: out of a database round trip.
  */
 class InvitationIssued extends Notification implements ShouldQueue
 {
     use Queueable;
 
     /**
-     * @param  string  $token  the plaintext, which exists only in transit —
+     * @param  string  $token  the plaintext, which exists only in transit:
      *                         the database keeps a hash
      */
     public function __construct(
@@ -59,7 +59,7 @@ class InvitationIssued extends Notification implements ShouldQueue
      * The invitation email, carrying the accept link.
      *
      * The link points at the tenant's own subdomain, because the token is only
-     * resolvable there — TenantScope makes it invisible everywhere else.
+     * resolvable there. TenantScope makes it invisible everywhere else.
      */
     public function toMail(object $notifiable): MailMessage
     {

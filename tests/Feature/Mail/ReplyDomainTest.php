@@ -21,7 +21,7 @@ use Tests\TestCase;
  *
  * Sending as a tenant's own domain needs their DNS; receiving a reply only
  * needs an address that reaches us. Keeping the two apart means a later change
- * to sending never invalidates reply addresses already in people's mailboxes —
+ * to sending never invalidates reply addresses already in people's mailboxes,
  * which is the expensive half, since those cannot be recalled.
  */
 class ReplyDomainTest extends TestCase
@@ -222,7 +222,7 @@ class ReplyDomainTest extends TestCase
         $tenant = Tenant::factory()->create(['slug' => 'acme']);
         $inbox = $this->inboxFor($tenant, 'support@acme.test');
 
-        // One contact, two threads — which is the situation a merge exists to
+        // One contact, two threads, which is the situation a merge exists to
         // tidy up. Built here rather than through conversationIn() twice,
         // because that helper creates a contact and the address is unique.
         $winner = $this->conversationIn($tenant, $inbox);

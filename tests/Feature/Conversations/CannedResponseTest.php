@@ -74,7 +74,7 @@ class CannedResponseTest extends TestCase
 
         $response = $this->actingAs($mine)->getJson($this->url('/api/canned-responses'))->assertOk();
 
-        // Another agent's private shorthand is nobody else's business — not
+        // Another agent's private shorthand is nobody else's business, not
         // secret, just noise, and it would be noise that grows with headcount.
         $response->assertJsonCount(2, 'data');
         $this->assertSame(
@@ -142,7 +142,7 @@ class CannedResponseTest extends TestCase
             ->assertJsonPath('data.shared', true);
 
         // A move, not a copy: the author still has it, because a shared
-        // response is visible to everyone — and there is no second copy to
+        // response is visible to everyone, and there is no second copy to
         // drift out of step.
         $this->assertSame(1, $this->asTenant($this->acme, fn () => CannedResponse::count()));
         $this->actingAs($agent)
@@ -252,7 +252,7 @@ class CannedResponseTest extends TestCase
             ->create(['shortcode' => 'refund']));
 
         // The uniqueness rule has to ignore the record being edited, or every
-        // save collides with the row it is updating — which is exactly what
+        // save collides with the row it is updating, which is exactly what
         // happened, because the rule looked the route parameter up under the
         // wrong name and ignored nothing.
         $this->actingAs($agent)
@@ -517,7 +517,7 @@ class CannedResponseTest extends TestCase
 
         // users.phone is for colleagues reaching each other. These templates
         // are rendered into mail a customer reads, so the whitelist is where
-        // that intent is enforced — this asserts nobody adds the token later
+        // that intent is enforced: this asserts nobody adds the token later
         // "for completeness". Both halves are checked: that no such token is
         // advertised, and that writing one by hand fills nothing.
         $advertised = $this->actingAs($agent)
@@ -526,7 +526,7 @@ class CannedResponseTest extends TestCase
             ->json('data');
 
         // Scoped to people, not to the word: tenant.support_phone is a token
-        // on purpose. The rule is that a *person's* number is never one — the
+        // on purpose. The rule is that a *person's* number is never one: the
         // company's published number is the whole reason the other exists.
         foreach ($advertised as $token) {
             $this->assertDoesNotMatchRegularExpression('/^(agent|contact)\..*phone/', $token);

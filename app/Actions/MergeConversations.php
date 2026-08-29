@@ -17,7 +17,7 @@ use LogicException;
  * The recovery mechanism the threading design depends on. Mail is threaded by
  * tagged reply address and header chain with no subject guessing, on the
  * grounds that a split thread is visible and fixable where a wrong merge is
- * not — and that argument only holds if fixing it is actually cheap. This is
+ * not, and that argument only holds if fixing it is actually cheap. This is
  * the "cheap".
  *
  * An explicit agent action, never automatic. Appending an inbound message to
@@ -69,8 +69,8 @@ class MergeConversations
 
             $loser->forceFill([
                 'merged_into_id' => $winner->getKey(),
-                // Nothing further will arrive here — anything that tries is
-                // redirected — so leaving it open would keep a dead thread in
+                // Nothing further will arrive here: anything that tries is
+                // redirected, so leaving it open would keep a dead thread in
                 // everyone's queue.
                 'status' => ConversationStatus::Closed,
             ])->save();

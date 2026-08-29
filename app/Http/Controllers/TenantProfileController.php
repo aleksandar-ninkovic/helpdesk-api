@@ -14,7 +14,7 @@ use Illuminate\Http\JsonResponse;
  * Separate from TenantController::show, which is public so the SPA can name
  * the workspace before anyone signs in, and which promises to expose nothing
  * beyond what the subdomain already gave away. These fields are readable by
- * staff and writable by admins — the same split business hours use, and for
+ * staff and writable by admins: the same split business hours use, and for
  * the same reason: knowing the support number is not an administrative act,
  * changing it is.
  */

@@ -101,8 +101,8 @@ class ProfileTest extends TestCase
         $acme = Tenant::factory()->create(['slug' => 'acme']);
         $agent = $this->asTenant($acme, fn () => User::factory()->create(['name' => 'Prince']));
 
-        // Not an error state. A signature reading "— Prince" is correct, and
-        // one reading "— Prince Prince" is what naive splitting produces.
+        // Not an error state. A signature reading ",  Prince" is correct, and
+        // one reading ",  Prince Prince" is what naive splitting produces.
         $this->assertSame('Prince', $agent->firstName());
         $this->assertSame('', $agent->lastName());
     }
@@ -135,7 +135,7 @@ class ProfileTest extends TestCase
 
         // It exists so staff can reach each other, so staff can see it. What
         // it must never reach is a customer, which is enforced by its absence
-        // from the renderer's token list — see CannedResponseRendererTest.
+        // from the renderer's token list: see CannedResponseRendererTest.
         $this->assertStringContainsString('+381 60 123 4567', $response->getContent() ?: '');
     }
 }

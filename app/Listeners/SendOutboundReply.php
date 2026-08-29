@@ -16,7 +16,7 @@ use Throwable;
  * Delivers an agent's reply to the contact.
  *
  * The third subscriber to MessageRecorded, alongside notifications and the
- * activity trail, and it needed nothing added to the publisher — the event
+ * activity trail, and it needed nothing added to the publisher: the event
  * already carried both conditions this cares about. That's the fan-out
  * argument actually paying off rather than being asserted.
  *
@@ -27,7 +27,7 @@ class SendOutboundReply implements ShouldQueue
     /**
      * Sends an agent's public reply to the contact.
      *
-     * Ignores internal notes and anything a contact wrote — the event fans out
+     * Ignores internal notes and anything a contact wrote: the event fans out
      * to four subscribers, and deciding what is none of your business is each
      * subscriber's job.
      */

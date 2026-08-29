@@ -56,7 +56,7 @@ class ConversationReply extends Mailable
         );
     }
 
-    /** The body. Plain text only today — agent replies carry no HTML. */
+    /** The body. Plain text only today: agent replies carry no HTML. */
     public function content(): Content
     {
         return new Content(
@@ -71,7 +71,7 @@ class ConversationReply extends Mailable
      *
      * In-Reply-To and References go through the arbitrary-header map: Laravel's
      * Headers object has no field for them, and setting a property that does
-     * not exist fails silently — a test asserted on one and passed while the
+     * not exist fails silently: a test asserted on one and passed while the
      * header was never rendered at all.
      */
     public function headers(): Headers
@@ -84,7 +84,7 @@ class ConversationReply extends Mailable
             references: array_filter([$this->inReplyTo]),
             // In-Reply-To has no field on the Headers DTO, so it goes through
             // the arbitrary-header map. Worth the awkwardness: it names the
-            // direct parent, which is the signal our own parser reads first —
+            // direct parent, which is the signal our own parser reads first:
             // sending mail we couldn't thread ourselves would be odd.
             text: $this->inReplyTo === null ? [] : ['In-Reply-To' => "<{$this->inReplyTo}>"],
         );
@@ -111,7 +111,7 @@ class ConversationReply extends Mailable
     }
 
     /**
-     * Prefixed once, not once per reply — "Re: Re: Re:" is what happens when
+     * Prefixed once, not once per reply: "Re: Re: Re:" is what happens when
      * every party adds their own.
      */
     private function threadSubject(): string

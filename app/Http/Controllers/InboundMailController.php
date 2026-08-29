@@ -13,8 +13,8 @@ class InboundMailController extends Controller
      * Accepts raw MIME and answers immediately.
      *
      * Nothing is parsed here on purpose. Providers time out and then redeliver,
-     * so the request does the least it can — persist what arrived and queue the
-     * work — and everything fallible happens in the job, where a failure leaves
+     * so the request does the least it can: persist what arrived and queue the
+     * work, and everything fallible happens in the job, where a failure leaves
      * the original to retry from.
      *
      * Raw MIME rather than a provider's JSON shape keeps this vendor-neutral;
@@ -38,7 +38,7 @@ class InboundMailController extends Controller
 
         if ($existing !== null) {
             // Already have it. Answering 2xx stops the provider retrying, which
-            // is what we want — this isn't an error, it's a duplicate.
+            // is what we want: this isn't an error, it's a duplicate.
             return response()->json(['status' => 'duplicate'], 202);
         }
 

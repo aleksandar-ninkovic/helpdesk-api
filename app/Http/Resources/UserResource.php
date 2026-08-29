@@ -31,7 +31,7 @@ class UserResource extends JsonResource
             'phone' => $this->phone,
             'role' => $this->role,
             'deactivated_at' => $this->deactivated_at,
-            // Coarse by design — maintained to a five-minute window, so it
+            // Coarse by design: maintained to a five-minute window, so it
             // answers "is this seat being used" without being a record of
             // when someone works.
             'last_seen_at' => $this->last_seen_at,

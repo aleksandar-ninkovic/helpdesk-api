@@ -10,8 +10,8 @@ use Illuminate\Support\Facades\Schema;
  * There was nowhere for this before: a tenant had a name, a slug and a
  * timezone, and a signature saying "call us on…" had nothing to draw from.
  *
- * Everything here is organisational rather than personal — a company's support
- * number is not a person's — which is what makes it cheap. It adds no row to
+ * Everything here is organisational rather than personal: a company's support
+ * number is not a person's, which is what makes it cheap. It adds no row to
  * the erasure inventory and carries no leak risk, and it is the data actually
  * meant to reach customers. Contrast users.phone, which is personal, staff-only
  * and deliberately has no placeholder.

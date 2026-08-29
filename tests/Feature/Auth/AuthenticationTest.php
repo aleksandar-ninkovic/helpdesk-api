@@ -13,7 +13,7 @@ use Tests\TestCase;
 
 /**
  * Every case here runs against a tenant's own subdomain, because that's the
- * only place tenant staff may authenticate — the central domain is platform
+ * only place tenant staff may authenticate: the central domain is platform
  * staff only, covered in CentralDomainAccessTest.
  */
 class AuthenticationTest extends TestCase

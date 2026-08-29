@@ -28,7 +28,7 @@ class StoreTagRequest extends FormRequest
             'name' => [
                 'required', 'string', 'max:60',
                 // Compared in normalised form, or "Billing" would pass the
-                // check and then collide with "billing" at the index — a 500
+                // check and then collide with "billing" at the index: a 500
                 // where a 422 belongs.
                 Rule::unique('tags', 'name')
                     ->where('tenant_id', $this->user()->tenant_id)

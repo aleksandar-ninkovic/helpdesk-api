@@ -21,7 +21,7 @@ use Tests\TestCase;
  * dispatched from, without knowing anything about tenancy itself.
  *
  * These deliberately avoid the sync driver. Sync runs a job inline, in the
- * request that dispatched it, where the context is already set — so it would
+ * request that dispatched it, where the context is already set, so it would
  * pass whether or not any of this worked.
  */
 class TenantPropagationTest extends TestCase
@@ -44,7 +44,7 @@ class TenantPropagationTest extends TestCase
         $this->asTenant($tenant, function () {
             // Not an arrow fn: PendingDispatch dispatches from its destructor,
             // and returning it would keep it alive until after runFor() had
-            // restored the context — dispatching outside the tenant entirely.
+            // restored the context: dispatching outside the tenant entirely.
             RecordsItsTenant::dispatch();
         });
 
@@ -61,7 +61,7 @@ class TenantPropagationTest extends TestCase
             RecordsItsTenant::dispatch();
         });
 
-        // Nothing is resolving a tenant now — exactly the worker's position.
+        // Nothing is resolving a tenant now: exactly the worker's position.
         $this->assertFalse(app(TenantContext::class)->check());
 
         $this->artisan('queue:work', ['--once' => true])->assertExitCode(0);
@@ -104,7 +104,7 @@ class TenantPropagationTest extends TestCase
 
         // Sync puts the job inline, inside a request that already has a
         // tenant. Clearing instead of restoring would strand the caller with
-        // no tenant — which is precisely what broke the first time.
+        // no tenant, which is precisely what broke the first time.
         config(['queue.default' => 'sync']);
 
         $context->set($outer);
@@ -173,7 +173,7 @@ class TenantPropagationTest extends TestCase
 }
 
 /**
- * Knows nothing about tenancy — which is the assertion. If this had to opt in,
+ * Knows nothing about tenancy, which is the assertion. If this had to opt in,
  * every future job would be one forgotten trait away from reading every tenant.
  */
 class RecordsItsTenant implements ShouldQueue

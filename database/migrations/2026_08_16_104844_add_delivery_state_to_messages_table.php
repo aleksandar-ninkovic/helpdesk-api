@@ -12,7 +12,7 @@ return new class extends Migration
             // Whether an outbound reply actually reached the contact.
             //
             // Without this, a send that fails permanently is visible only in
-            // failed_jobs — which nobody using the product will ever look at —
+            // failed_jobs, which nobody using the product will ever look at,
             // and the agent who wrote the reply goes on believing it arrived.
             // Null on inbound messages, which were never sent by us.
             $table->timestamp('delivered_at')->nullable()->after('channel_metadata');

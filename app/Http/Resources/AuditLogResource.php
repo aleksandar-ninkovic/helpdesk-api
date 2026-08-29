@@ -18,8 +18,8 @@ class AuditLogResource extends JsonResource
      * erasing a person removes the name from every entry at once without
      * touching a table nobody is allowed to rewrite.
      *
-     * A deactivated user still resolves — the trail has to outlive the account
-     * — and a genuinely deleted one comes back null, which reads as "no longer
+     * A deactivated user still resolves: the trail has to outlive the account,
+     * and a genuinely deleted one comes back null, which reads as "no longer
      * a user here" rather than as a broken row.
      *
      * @return array<string, mixed>
@@ -35,7 +35,7 @@ class AuditLogResource extends JsonResource
             ]),
             // Type and id rather than a rendered label: the subject may be one
             // of several models, and some of them no longer exist by the time
-            // this is read — which is exactly when the entry matters most.
+            // this is read, which is exactly when the entry matters most.
             'subject_type' => $this->subject_type,
             'subject_id' => $this->subject_id,
             'meta' => $this->meta,

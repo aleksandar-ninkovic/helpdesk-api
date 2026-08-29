@@ -62,7 +62,7 @@ class EmailParser
             $contentId = $this->normaliseId($part->getContentId());
 
             // A part is inline when it says so, and also when it carries a
-            // Content-ID — that is what an HTML body refers to for an embedded
+            // Content-ID: that is what an HTML body refers to for an embedded
             // image, and those are almost always signature logos rather than
             // anything the sender meant to attach.
             $isInline = $part->getContentDisposition() === 'inline' || $contentId !== null;
@@ -121,7 +121,7 @@ class EmailParser
      *
      * In-Reply-To names the direct parent and is the strongest signal, so it
      * leads. References carries the whole ancestry, newest last, which is why
-     * it's reversed — a match further up the chain is better than no match,
+     * it's reversed: a match further up the chain is better than no match,
      * but the nearest ancestor is the better guess.
      *
      * @return list<string>
@@ -130,12 +130,12 @@ class EmailParser
     {
         // Both are IdHeaders. Note getHeaderValue() returns only the *first*
         // id of a multi-id header, so References has to be read through
-        // getIds() — reading it as a string yields one id and silently loses
+        // getIds(): reading it as a string yields one id and silently loses
         // the rest of the chain.
         $ids = $this->headerIds($message, 'In-Reply-To');
 
         // References runs oldest to newest, so reversing it puts the nearest
-        // ancestor first — after In-Reply-To, which names the direct parent
+        // ancestor first: after In-Reply-To, which names the direct parent
         // and is the stronger signal.
         $ids = array_merge($ids, array_reverse($this->headerIds($message, 'References')));
 

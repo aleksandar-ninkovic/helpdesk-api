@@ -37,7 +37,7 @@ Route::post('/mail/inbound', [InboundMailController::class, 'store'])
 Route::post('/login', [AuthenticatedSessionController::class, 'store']);
 
 /*
- * Public because the recipient has no account yet — that's the point. The
+ * Public because the recipient has no account yet: that's the point. The
  * token is the credential, and TenantScope confines the lookup to the
  * subdomain it was issued for.
  */
@@ -63,7 +63,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // Tenant staff.
     Route::get('/inboxes', [InboxController::class, 'index']);
     Route::get('/users', [UserController::class, 'index']);
-    // Readable by any agent — knowing whether the desk is open is not an
+    // Readable by any agent: knowing whether the desk is open is not an
     // administrative question. Changing the hours is, below.
     Route::get('/business-hours', [BusinessHoursController::class, 'show']);
     // Same split, same reason: knowing the company's support number is not an
@@ -71,10 +71,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/tenant/profile', [TenantProfileController::class, 'show']);
 
     // Canned responses are an agent's own tool. The policy decides who may
-    // change which — shared ones are the tenant's voice, personal ones are
-    // their author's — so there is no admin-only grouping here.
-    // Tags. Creating is deliberately open to any agent — the vocabulary is
-    // free-form and merge is what keeps it tidy — while renaming, merging and
+    // change which: shared ones are the tenant's voice, personal ones are
+    // their author's, so there is no admin-only grouping here.
+    // Tags. Creating is deliberately open to any agent: the vocabulary is
+    // free-form and merge is what keeps it tidy, while renaming, merging and
     // deleting are curation and go through the policy.
     Route::get('/tags', [TagController::class, 'index']);
     Route::post('/tags', [TagController::class, 'store']);
@@ -99,7 +99,7 @@ Route::middleware('auth:sanctum')->group(function () {
     );
 
     // Administration. Each is guarded by its policy rather than by a
-    // middleware on the group, because the rules differ per target — see
+    // middleware on the group, because the rules differ per target: see
     // UserPolicy for the one rule they all come from.
     Route::patch('/users/{user}', [UserController::class, 'update']);
     Route::post('/users/{user}/deactivate', [UserController::class, 'deactivate']);
@@ -121,7 +121,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/conversations', [ConversationController::class, 'index']);
     Route::get('/conversations/{conversation}', [ConversationController::class, 'show']);
     Route::patch('/conversations/{conversation}', [ConversationController::class, 'update']);
-    // Other open threads from the same contact — the signal that makes merging
+    // Other open threads from the same contact: the signal that makes merging
     // discoverable without making it automatic.
     Route::get('/conversations/{conversation}/siblings', [ConversationController::class, 'siblings']);
     Route::post('/conversations/{conversation}/merge', [ConversationController::class, 'merge']);

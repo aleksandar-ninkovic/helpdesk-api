@@ -221,7 +221,7 @@ class OpenSearchMessageIndex implements ConversationSearch, MessageIndexer
     /**
      * Forces pending writes to become searchable.
      *
-     * For tests and reindexing only — production relies on the cluster's own
+     * For tests and reindexing only: production relies on the cluster's own
      * refresh interval, and calling this per write would cost far more than
      * near-real-time search is worth.
      */
@@ -281,7 +281,7 @@ class OpenSearchMessageIndex implements ConversationSearch, MessageIndexer
      * Turns a highlighted fragment into markup that is safe to render.
      *
      * Everything is escaped first, including anything the sender wrote, and
-     * only then are the sentinels — which escaping leaves untouched — swapped
+     * only then are the sentinels, which escaping leaves untouched, swapped
      * for real tags. Doing it in this order is the whole point: escaping after
      * inserting the tags would destroy them, and inserting them after escaping
      * anything else would let a crafted message body through.

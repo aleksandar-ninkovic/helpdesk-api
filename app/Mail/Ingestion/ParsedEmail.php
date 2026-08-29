@@ -31,7 +31,7 @@ final readonly class ParsedEmail
     ) {}
 
     /**
-     * The headers worth keeping on the message itself. Not the whole set —
+     * The headers worth keeping on the message itself. Not the whole set:
      * this is for answering "why did it thread that way?", not for rebuilding
      * the original, which is what inbound_emails.raw is for.
      *

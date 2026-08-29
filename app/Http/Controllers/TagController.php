@@ -67,7 +67,7 @@ class TagController extends Controller
         $this->authorize('delete', $tag);
 
         // Counted before the delete, because the cascade is about to make it
-        // unanswerable — and how much was unapplied is the part of this a
+        // unanswerable, and how much was unapplied is the part of this a
         // tenant would query afterwards.
         $taggings = $tag->taggables()->count();
 

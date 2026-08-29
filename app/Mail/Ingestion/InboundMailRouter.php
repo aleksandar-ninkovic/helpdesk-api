@@ -14,7 +14,7 @@ use App\Models\Inbox;
  * This is the one place in the application that deliberately queries across
  * tenants, and it has to: finding the tenant is the entire job, so there is no
  * context to scope by yet. It uses the named escape hatch rather than relying
- * on TenantScope happening not to filter when no tenant is set — that would be
+ * on TenantScope happening not to filter when no tenant is set: that would be
  * correct today and silently wrong the moment this ran with a context already
  * in place.
  */
@@ -32,7 +32,7 @@ class InboundMailRouter
         }
 
         // A reply-domain address names its inbox outright, so it is tried
-        // first — on that domain the local part is ours, not a mailbox anyone
+        // first: on that domain the local part is ours, not a mailbox anyone
         // owns, and matching it against inboxes.address would find nothing.
         return $this->byReplyDomain($email) ?? $this->byInboxAddress($email);
     }

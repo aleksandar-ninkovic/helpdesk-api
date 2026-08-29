@@ -44,7 +44,7 @@ class ConversationActivity extends Model
     }
 
     /**
-     * Whoever caused it — a Contact or a User. Null for anything the system
+     * Whoever caused it: a Contact or a User. Null for anything the system
      * did on its own.
      *
      * @return MorphTo<Model, $this>

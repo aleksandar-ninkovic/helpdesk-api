@@ -56,7 +56,7 @@ class ConversationController extends Controller
 
     /**
      * Changes status, priority or assignee. Nothing else about a conversation
-     * is editable — the subject and its messages are the record.
+     * is editable: the subject and its messages are the record.
      */
     public function update(UpdateConversationRequest $request, Conversation $conversation): ConversationResource
     {
@@ -88,8 +88,8 @@ class ConversationController extends Controller
         $this->authorize('update', $conversation);
         $this->authorize('update', $winner);
 
-        // Merging into a tombstone is a reasonable thing for a client to ask
-        // — the id may have come from a stale list — and resolving it is
+        // Merging into a tombstone is a reasonable thing for a client to ask:
+        // the id may have come from a stale list, and resolving it is
         // kinder than refusing.
         $winner = $winner->resolveMerged();
 

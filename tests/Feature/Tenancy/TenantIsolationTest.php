@@ -178,7 +178,7 @@ class TenantIsolationTest extends TestCase
         $acmeUser = User::factory()->create(['tenant_id' => $acme->id]);
 
         // Session cookies are host-scoped, so a browser shouldn't be able to
-        // reach this state — which is exactly why it's worth pinning down.
+        // reach this state, which is exactly why it's worth pinning down.
         // An acme identity resolved on globex by any means at all must be
         // refused rather than quietly served.
         $this->actingAs($acmeUser)

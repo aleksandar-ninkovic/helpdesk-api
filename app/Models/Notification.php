@@ -16,7 +16,7 @@ use Illuminate\Notifications\DatabaseNotification;
  *
  * Reached through User::notifications(), which overrides the framework's
  * hardcoded relation. That override is what makes this class the one both the
- * reads and the database channel's writes go through — without it,
+ * reads and the database channel's writes go through: without it,
  * `$user->notifications()` returns DatabaseNotification and none of this
  * applies.
  */
@@ -25,7 +25,7 @@ class Notification extends DatabaseNotification
     use BelongsToTenant;
 
     /**
-     * Laravel's table, which this does not rename — the framework writes to it
+     * Laravel's table, which this does not rename: the framework writes to it
      * directly through the database channel.
      */
     protected $table = 'notifications';

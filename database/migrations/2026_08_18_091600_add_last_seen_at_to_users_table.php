@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Schema;
  * conversations and messages are all recoverable from timestamps already
  * stored; "how many users were active this month" is not, because sessions are
  * transient and nothing else records it. If per-seat billing ever means active
- * seats rather than provisioned ones, this column is the only source for it —
+ * seats rather than provisioned ones, this column is the only source for it,
  * and only from the day it starts being written.
  *
  * Added now for that reason alone, well ahead of any billing.

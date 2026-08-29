@@ -18,8 +18,8 @@ use Tests\TestCase;
 
 /**
  * Driven by real .eml fixtures rather than hand-built arrays, so the parser is
- * exercised on the sort of thing a mail client actually emits — folded headers,
- * quoted replies, MIME structure — instead of on what we imagined it emits.
+ * exercised on the sort of thing a mail client actually emits: folded headers,
+ * quoted replies, MIME structure: instead of on what we imagined it emits.
  */
 class EmailIngestionTest extends TestCase
 {
@@ -171,7 +171,7 @@ class EmailIngestionTest extends TestCase
         $this->ingest('new-thread.eml');
         $this->ingest('reply-references-only.eml');
 
-        // Same sender, so the same contact — not a second record with the
+        // Same sender, so the same contact, not a second record with the
         // same address.
         $this->assertCount(1, $this->asTenant($this->acme, fn () => Contact::all()));
     }

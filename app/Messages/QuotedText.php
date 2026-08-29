@@ -8,7 +8,7 @@ namespace App\Messages;
  *
  * Nothing here mutates a stored body. The split is computed on read, so the
  * original always survives and an improved heuristic applies retroactively to
- * every message already in the database — including the ones an earlier,
+ * every message already in the database: including the ones an earlier,
  * worse version of this class got wrong.
  *
  * The bias throughout is to trim nothing when unsure. Showing a quote that
@@ -27,7 +27,7 @@ class QuotedText
 
     /**
      * Separators that mean "everything below is the previous message", used by
-     * clients that reproduce the thread unquoted — Outlook most of all, which
+     * clients that reproduce the thread unquoted. Outlook most of all, which
      * is why the tail below one of these has no '>' markers to find.
      */
     private const SEPARATOR = '/^\s*(-{2,}\s*Original Message\s*-{2,}|_{10,}|-{5,}\s*Forwarded message\s*-{5,})\s*$/ui';
@@ -62,7 +62,7 @@ class QuotedText
 
         // A message that is nothing but a quote is left whole. Usually it means
         // someone replied above the quote and their client put the cursor in
-        // the wrong place, or forwarded without comment — either way an empty
+        // the wrong place, or forwarded without comment: either way an empty
         // bubble is worse than a noisy one.
         if (trim($visible) === '' || trim($quoted) === '') {
             return ['visible' => $body, 'quoted' => null];
@@ -149,7 +149,7 @@ class QuotedText
     }
 
     /**
-     * A separator line, provided everything below it is genuinely trailing —
+     * A separator line, provided everything below it is genuinely trailing:
      * the separator has to be in the last part of the message, not something
      * quoted in passing halfway through a sentence.
      *

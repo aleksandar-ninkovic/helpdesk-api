@@ -34,7 +34,7 @@ class ConversationSearchController extends Controller
         // The index narrows; the database authorizes. Every result is re-read
         // through visibleTo and the tenant scope, so an agent cannot reach a
         // conversation in an inbox they don't belong to even if the index
-        // returns it — and a stale document naming a deleted conversation
+        // returns it, and a stale document naming a deleted conversation
         // simply disappears here.
         //
         // Deliberately not reimplemented as an inbox filter in the query: two

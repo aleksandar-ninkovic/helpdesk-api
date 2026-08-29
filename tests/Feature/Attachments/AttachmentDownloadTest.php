@@ -122,7 +122,7 @@ class AttachmentDownloadTest extends TestCase
         $admin = $this->asTenant($acme, fn () => User::factory()->admin()->create());
 
         // Route model binding runs inside the tenant scope, so this is a 404
-        // before the policy is ever consulted — an id from another tenant
+        // before the policy is ever consulted: an id from another tenant
         // simply does not resolve.
         $this->actingAs($admin)
             ->get($this->urlFor($acme, "/api/attachments/{$foreign->id}"))

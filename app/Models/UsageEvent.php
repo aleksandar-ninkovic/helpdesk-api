@@ -43,7 +43,7 @@ class UsageEvent extends Model
      *
      * The key matters more than it looks. A queued job that times out and
      * retries would otherwise meter the same work twice, and nothing
-     * downstream could tell the difference between that and genuine usage —
+     * downstream could tell the difference between that and genuine usage:
      * an over-charge with no evidence of being one.
      */
     public static function record(

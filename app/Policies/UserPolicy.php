@@ -10,20 +10,20 @@ use App\Models\User;
  *
  * One rule underlies all of it: you may act on someone who ranks below you.
  * Owner outranks admin outranks agent. Everything else follows without being
- * enumerated — an admin can deactivate an agent but not a peer, only the owner
+ * enumerated: an admin can deactivate an agent but not a peer, only the owner
  * can make or unmake an admin, and the owner can't be touched at all.
  *
  * The self-check matters as much as the rank one: without it an owner could
  * demote themselves and leave a tenant with nobody able to promote anyone, and
  * an admin could deactivate themselves out of the ability to undo it.
  *
- * Cross-tenant access isn't checked here — TenantScope makes another tenant's
+ * Cross-tenant access isn't checked here. TenantScope makes another tenant's
  * user unloadable, so restating it would be dead code hiding the real rule.
  */
 class UserPolicy
 {
     /**
-     * Reading the staff list, which any member may do — you cannot hand work
+     * Reading the staff list, which any member may do: you cannot hand work
      * to a colleague whose name you are not allowed to see.
      */
     public function viewAny(User $user): bool
@@ -51,7 +51,7 @@ class UserPolicy
 
     /**
      * The role being assigned must also rank below the actor, or an admin
-     * could promote an agent to admin — granting authority they don't have
+     * could promote an agent to admin: granting authority they don't have
      * themselves, which is the same escalation by a longer route.
      */
     public function assignRole(User $actor, User $target, UserRole $role): bool

@@ -15,8 +15,8 @@ use Tests\TestCase;
 /**
  * A queue is not part of a database transaction.
  *
- * Without after_commit, a job is published the moment it's dispatched — even
- * from inside an open transaction — so a worker can pick it up and query for
+ * Without after_commit, a job is published the moment it's dispatched: even
+ * from inside an open transaction, so a worker can pick it up and query for
  * rows that haven't been committed, or that never will be. That was live:
  * rolling back a transaction left two jobs queued for a message row that did
  * not exist.

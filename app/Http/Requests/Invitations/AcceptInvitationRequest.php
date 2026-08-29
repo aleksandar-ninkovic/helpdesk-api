@@ -19,7 +19,7 @@ class AcceptInvitationRequest extends FormRequest
     }
 
     /**
-     * The email isn't accepted from the client — it comes from the
+     * The email isn't accepted from the client: it comes from the
      * invitation, so accepting can't be redirected to another address.
      *
      * @return array<string, array<int, mixed>>

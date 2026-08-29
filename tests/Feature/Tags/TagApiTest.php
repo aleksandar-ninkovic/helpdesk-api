@@ -170,7 +170,7 @@ class TagApiTest extends TestCase
         $this->asTenant($this->acme, fn () => Tag::factory()->create(['name' => 'billing']));
 
         // Normalised before the uniqueness rule runs, or "Billing" would pass
-        // validation and then hit the index — a 500 where a 422 belongs.
+        // validation and then hit the index: a 500 where a 422 belongs.
         $this->actingAs($admin)
             ->postJson($this->url('/api/tags'), ['name' => 'Billing'])
             ->assertStatus(422);

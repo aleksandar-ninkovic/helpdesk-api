@@ -7,8 +7,8 @@ use Illuminate\Support\Facades\Schema;
 /**
  * Pre-written replies an agent drops into the composer.
  *
- * Deliberately text and nothing else. Attaching actions to these — set the
- * status, assign, add a tag — is what other products call a macro, and it is
+ * Deliberately text and nothing else. Attaching actions to these (set the
+ * status, assign, add a tag) is what other products call a macro, and it is
  * an automation rule engine in disguise. That belongs with the rest of the
  * rule engine rather than smuggled in here.
  */
@@ -32,7 +32,7 @@ return new class extends Migration
             $table->string('name', 120);
 
             // Short handle for finding it quickly. Nothing depends on it being
-            // unique in the database — see the request, which enforces that
+            // unique in the database: see the request, which enforces that
             // per visibility scope, because MySQL treats NULLs in a unique
             // index as distinct and would let every shared response share one.
             $table->string('shortcode', 40)->nullable();

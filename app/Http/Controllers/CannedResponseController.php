@@ -16,7 +16,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 class CannedResponseController extends Controller
 {
     /**
-     * The agent's own list, or — for an admin who asks — every response in the
+     * The agent's own list, or, for an admin who asks, every response in the
      * tenant.
      *
      * Not the default even for admins: the composer picker is for inserting,
@@ -70,7 +70,7 @@ class CannedResponseController extends Controller
     /**
      * Edits a reply's name, shortcode or body.
      *
-     * Sharing is not changed here — moving a personal reply to the shared set
+     * Sharing is not changed here: moving a personal reply to the shared set
      * is promote(), which is a narrower permission.
      */
     public function update(StoreCannedResponseRequest $request, CannedResponse $cannedResponse): CannedResponseResource
@@ -112,8 +112,8 @@ class CannedResponseController extends Controller
     /**
      * Publishes a personal response to the whole tenant.
      *
-     * A move, not a copy. The author keeps access — a shared response is
-     * visible to everyone — so nothing is taken from them, and there is no
+     * A move, not a copy. The author keeps access: a shared response is
+     * visible to everyone, so nothing is taken from them, and there is no
      * second copy to drift out of step with the first.
      */
     public function promote(CannedResponse $cannedResponse): CannedResponseResource

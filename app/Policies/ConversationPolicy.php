@@ -33,7 +33,7 @@ class ConversationPolicy
         return $this->inboxes->view($user, $inbox);
     }
 
-    /** Changing status, priority or assignee — the same access as reading it. */
+    /** Changing status, priority or assignee: the same access as reading it. */
     public function update(User $user, Conversation $conversation): bool
     {
         return $this->view($user, $conversation);

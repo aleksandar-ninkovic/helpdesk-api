@@ -12,7 +12,7 @@ class MergeConversationRequest extends FormRequest
      * Whether the caller may make this request at all.
      *
      * Deferred to the controller, which checks 'update' against *both*
-     * conversations — the winner is only known after validation.
+     * conversations: the winner is only known after validation.
      */
     public function authorize(): bool
     {

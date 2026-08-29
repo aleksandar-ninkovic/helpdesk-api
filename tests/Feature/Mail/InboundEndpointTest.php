@@ -9,8 +9,8 @@ use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
 /**
- * The endpoint is necessarily public — a mail provider can't authenticate as a
- * user — so the shared secret is the only thing between the internet and the
+ * The endpoint is necessarily public: a mail provider can't authenticate as a
+ * user, so the shared secret is the only thing between the internet and the
  * ability to inject messages into a tenant's conversations.
  */
 class InboundEndpointTest extends TestCase

@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Schema;
  *
  * An IANA identifier ("Europe/Belgrade"), never a UTC offset. An offset is
  * only correct until the next daylight-saving transition, after which every
- * answer to "was this inside business hours?" is an hour out — silently, and
+ * answer to "was this inside business hours?" is an hour out: silently, and
  * for half the year. The identifier keeps the rule rather than one of its
  * results.
  *

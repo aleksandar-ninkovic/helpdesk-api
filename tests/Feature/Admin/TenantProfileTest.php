@@ -11,7 +11,7 @@ use Tests\Concerns\InteractsWithTenants;
 use Tests\TestCase;
 
 /**
- * The tenant's own contact details — the ones meant to reach customers.
+ * The tenant's own contact details: the ones meant to reach customers.
  *
  * Organisational rather than personal, which is what separates them from
  * users.phone: these are published on purpose, and a signature is where they

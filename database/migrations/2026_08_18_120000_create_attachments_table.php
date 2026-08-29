@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Files belonging to a message — what someone sent us, and what an agent
+ * Files belonging to a message: what someone sent us, and what an agent
  * sends back.
  *
  * The bytes live in object storage from the first commit rather than on local
@@ -39,8 +39,8 @@ return new class extends Migration
             // offer on download.
             $table->string('filename', 255);
 
-            // As declared by the sender. Not trusted for serving — downloads
-            // are forced to attachment disposition regardless — but useful for
+            // As declared by the sender. Not trusted for serving: downloads
+            // are forced to attachment disposition regardless, but useful for
             // showing an icon and for deciding what to preview later.
             $table->string('mime_type', 191)->nullable();
 
@@ -50,7 +50,7 @@ return new class extends Migration
             // only way to answer "is this the file we stored" after the fact.
             $table->string('checksum', 64)->nullable();
 
-            // Inline parts are the images inside an HTML body — signature
+            // Inline parts are the images inside an HTML body: signature
             // logos, mostly. Listing those beside real attachments would bury
             // the document someone actually sent under three copies of a
             // company logo, so they are marked and can be hidden.

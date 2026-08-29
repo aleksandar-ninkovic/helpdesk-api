@@ -74,7 +74,7 @@ class User extends Authenticatable
     protected static function booted(): void
     {
         // Registered here rather than on `saving`, which fires *before*
-        // `creating` — and `creating` is where BelongsToTenant stamps
+        // `creating`, and `creating` is where BelongsToTenant stamps
         // tenant_id. Listeners registered in booted() run after trait boots,
         // so by this point the stamp has happened.
         static::creating(fn (self $user) => $user->assertRoleMatchesTenancy());
@@ -103,7 +103,7 @@ class User extends Authenticatable
     /**
      * Whether this person can still sign in.
      *
-     * @return bool false once deactivated — which is removal here, since
+     * @return bool false once deactivated, which is removal here, since
      *              deleting would strip authorship from every message
      */
     public function isActive(): bool
@@ -140,7 +140,7 @@ class User extends Authenticatable
 
     /**
      * People who can still be given work. Used by the assignee picker, and
-     * deliberately the default for listing users — the set that includes
+     * deliberately the default for listing users: the set that includes
      * deactivated people is the one a caller has to ask for.
      *
      * @param  Builder<$this>  $query
@@ -170,7 +170,7 @@ class User extends Authenticatable
 
     /**
      * Inboxes this agent has been granted. Not meaningful for owners and
-     * admins, who reach every inbox in their tenant regardless — check
+     * admins, who reach every inbox in their tenant regardless: check
      * hasFullTenantAccess() first rather than reading anything into an
      * empty membership list.
      *
@@ -185,7 +185,7 @@ class User extends Authenticatable
      * This tenant's notifications for this person, newest first.
      *
      * Overridden from HasDatabaseNotifications, which hardcodes the framework's
-     * DatabaseNotification — a model with no tenant column and no global scope.
+     * DatabaseNotification: a model with no tenant column and no global scope.
      * Redeclaring it here is what makes App\Models\Notification the class both
      * the reads *and* the database channel's writes go through, so tenant_id is
      * stamped on the way in and filtered on the way out.

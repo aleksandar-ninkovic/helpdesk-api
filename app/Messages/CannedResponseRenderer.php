@@ -36,8 +36,8 @@ class CannedResponseRenderer
      * is there so colleagues can reach each other; these templates are rendered
      * into mail a customer reads, so a token here would put someone's private
      * number in front of strangers. A test asserts its absence. The tenant's
-     * own support number is a different thing entirely — organisational rather
-     * than personal — and is published deliberately.
+     * own support number is a different thing entirely: organisational rather
+     * than personal, and is published deliberately.
      */
     public const TOKENS = [
         'contact.first_name',
@@ -50,7 +50,7 @@ class CannedResponseRenderer
         'inbox.name',
         // The tenant's own published details. These exist so a signature can
         // say how to reach the company without the number being retyped into
-        // every template — and being organisational rather than personal is
+        // every template, and being organisational rather than personal is
         // exactly what makes publishing them safe.
         'tenant.name',
         'tenant.support_email',
@@ -74,7 +74,7 @@ class CannedResponseRenderer
      * The same substitution against any template string.
      *
      * Signatures are stored on the inbox rather than as a CannedResponse, and
-     * both draw on the same tokens — a second implementation would be a second
+     * both draw on the same tokens: a second implementation would be a second
      * list to keep in step, which is exactly what the served placeholder list
      * exists to avoid.
      */
@@ -84,7 +84,7 @@ class CannedResponseRenderer
             $body = str_replace('{{'.$token.'}}', $value, $body);
         }
 
-        // Anything left is a token nobody defined — a typo, or one removed
+        // Anything left is a token nobody defined: a typo, or one removed
         // since the response was written. Stripped rather than sent: the agent
         // sees the gap in the preview, and a customer never sees the braces.
         return (string) preg_replace('/\{\{\s*[\w.]+\s*\}\}/', '', $body);
@@ -131,7 +131,7 @@ class CannedResponseRenderer
      * A name to greet someone by.
      *
      * Falls back to the local part of the address before giving up on
-     * "there" — "Hi ana" is worse than "Hi Ana Petrovic" and much better than
+     * "there": "Hi ana" is worse than "Hi Ana Petrovic" and much better than
      * "Hi there" for someone who has written in three times.
      */
     private function contactName(?Contact $contact): string

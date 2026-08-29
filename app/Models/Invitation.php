@@ -13,7 +13,7 @@ use Illuminate\Support\Str;
 
 /**
  * A pending offer of an account inside a tenant. Accepting one is the only
- * way a user is created — there is no self-registration.
+ * way a user is created: there is no self-registration.
  */
 class Invitation extends Model
 {
@@ -89,7 +89,7 @@ class Invitation extends Model
     /**
      * Whether this invitation can still be accepted.
      *
-     * @return bool false once accepted and false once expired — the two ways
+     * @return bool false once accepted and false once expired: the two ways
      *              a token stops being a credential
      */
     public function isPending(): bool

@@ -15,7 +15,7 @@ use App\Models\Inbox;
  * Providers deliver a plussed address to the same mailbox, so this needs no
  * extra configuration.
  *
- * It supplements header matching rather than replacing it — a tag is absent
+ * It supplements header matching rather than replacing it: a tag is absent
  * when someone writes in fresh, and headers are absent when a client strips
  * them, so each covers the other's blind spot.
  *
@@ -25,22 +25,22 @@ use App\Models\Inbox;
  * ## Two forms, and why
  *
  * Where a reply comes back to is a separate question from what address mail
- * appears to come *from*. Sending as a tenant's own domain needs their DNS —
- * SPF, DKIM, and alignment with whatever DMARC policy they publish — whereas
+ * appears to come *from*. Sending as a tenant's own domain needs their DNS.
+ * SPF, DKIM, and alignment with whatever DMARC policy they publish, whereas
  * receiving a reply only needs an address that reaches us. Tying the two
  * together would mean that changing how mail is sent silently invalidates
  * every reply address already sitting in someone's inbox.
  *
  * So the reply domain is configuration:
  *
- *   unset  — support+c5@acme.test        the inbox's own domain
- *   set    — in3+c5@reply.example.net    one domain for every tenant
+ *   unset:  support+c5@acme.test        the inbox's own domain
+ *   set:    in3+c5@reply.example.net    one domain for every tenant
  *
  * The second form carries the inbox id because `inboxes.address` is unique
  * only *per tenant*: on a shared domain every tenant's "support" would collide,
  * and the local part alone could not say whose it was. Carrying the id keeps
  * the tenant derived from the inbox, so a guessed conversation tag still can't
- * reach across tenants — the threader checks it against the resolved tenant
+ * reach across tenants: the threader checks it against the resolved tenant
  * exactly as before.
  *
  * Both forms are always understood on the way in, so addresses issued under

@@ -18,7 +18,7 @@ class AuditLogController extends Controller
      * genuinely make of a table with a year in it.
      *
      * Filtering is by action and by subject, which are the two questions the
-     * log gets asked — "what has been done to our inboxes" and "what happened
+     * log gets asked: "what has been done to our inboxes" and "what happened
      * to this person". Both are served by the indexes the table already has.
      */
     public function index(Request $request): AnonymousResourceCollection

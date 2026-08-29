@@ -31,7 +31,7 @@ trait InteractsWithTenants
 
     /**
      * Sanctum only starts a session for requests from a trusted frontend,
-     * matched on the Referer — which for a tenant is its own subdomain.
+     * matched on the Referer, which for a tenant is its own subdomain.
      */
     protected function fromTenantFrontend(Tenant $tenant): static
     {

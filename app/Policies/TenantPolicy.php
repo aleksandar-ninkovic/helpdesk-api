@@ -7,7 +7,7 @@ use App\Models\User;
 
 /**
  * Tenants are provisioned by platform staff only. Tenant users never reach
- * these routes anyway — they can't authenticate on the central domain — but
+ * these routes anyway, they can't authenticate on the central domain, but
  * the rule is stated rather than left to that.
  */
 class TenantPolicy
@@ -26,7 +26,7 @@ class TenantPolicy
 
     /**
      * Settings that belong to the tenant as a whole, rather than to one of the
-     * things inside it — business hours today, and whatever else is
+     * things inside it: business hours today, and whatever else is
      * tenant-wide later.
      */
     public function administer(User $user, Tenant $tenant): bool

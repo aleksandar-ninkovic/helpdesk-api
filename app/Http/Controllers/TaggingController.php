@@ -15,7 +15,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
  * Applying and removing tags.
  *
  * One controller for conversations and contacts because the vocabulary is
- * shared and so is the operation — two would be the same code twice, drifting.
+ * shared and so is the operation, two would be the same code twice, drifting.
  */
 class TaggingController extends Controller
 {
@@ -41,7 +41,7 @@ class TaggingController extends Controller
     }
 
     /**
-     * Applies a tag to a contact — `VIP` and the like, which follow the person
+     * Applies a tag to a contact: `VIP` and the like, which follow the person
      * rather than one conversation.
      */
     public function storeOnContact(Request $request, Contact $contact): AnonymousResourceCollection
@@ -59,7 +59,7 @@ class TaggingController extends Controller
      * Takes a name rather than an id, and creates the tag if it is new.
      *
      * One request for "apply this tag", whether or not it existed. The
-     * alternative — look up, branch, create, then apply — puts the decision in
+     * alternative (look up, branch, create, then apply) puts the decision in
      * the client, where every caller would have to make it the same way.
      */
     private function apply(Request $request, Model $subject): AnonymousResourceCollection
@@ -91,7 +91,7 @@ class TaggingController extends Controller
     /**
      * Detaches a tag from whatever carries it.
      *
-     * @param  Model  $subject  a Conversation or a Contact — both use HasTags
+     * @param  Model  $subject  a Conversation or a Contact: both use HasTags
      */
     private function remove(Model $subject, Tag $tag): JsonResponse
     {

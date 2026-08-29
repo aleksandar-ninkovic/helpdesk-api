@@ -13,7 +13,7 @@ use Illuminate\Http\Request;
  *
  * No policy anywhere here. Every query runs through the authenticated user's
  * own relation, so there is no other person's notifications a request could
- * reach — and the model is tenant-scoped besides, which is the belt to that
+ * reach, and the model is tenant-scoped besides, which is the belt to that
  * brace.
  */
 class NotificationController extends Controller

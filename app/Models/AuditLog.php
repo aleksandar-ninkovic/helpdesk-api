@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Auth;
  *
  * Append-only and never personal: ids, an action name and a time. That
  * constraint is what lets an erasure request coexist with a table nobody is
- * allowed to rewrite — erasing a person deletes the rows this points at and
+ * allowed to rewrite: erasing a person deletes the rows this points at and
  * leaves the log true but non-identifying.
  *
  * @property ?int $tenant_id
@@ -47,7 +47,7 @@ class AuditLog extends Model
     }
 
     /**
-     * Who did it — a User, or null when the system acted on its own.
+     * Who did it: a User, or null when the system acted on its own.
      *
      * @return MorphTo<Model, $this>
      */
@@ -71,7 +71,7 @@ class AuditLog extends Model
      *
      * The actor defaults to whoever is authenticated, because every call site
      * that passed it explicitly would be passing the same thing, and the one
-     * that forgot would write a system entry for a human action — a silent
+     * that forgot would write a system entry for a human action: a silent
      * wrong answer rather than a missing one. Pass null deliberately for work
      * the system genuinely did alone.
      *

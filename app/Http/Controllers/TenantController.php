@@ -13,7 +13,7 @@ class TenantController extends Controller
      *
      * Public on purpose: the SPA needs it before anyone has logged in, to
      * show which tenant they're signing into. Only presentational fields
-     * are exposed — an unauthenticated caller learns nothing beyond what
+     * are exposed: an unauthenticated caller learns nothing beyond what
      * the subdomain already told them.
      */
     public function show(TenantContext $context): JsonResponse|Response

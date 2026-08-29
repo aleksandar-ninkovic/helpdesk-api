@@ -18,7 +18,7 @@ use Tests\TestCase;
 /**
  * Driven by a real .eml with a real PDF part and a real inline image, for the
  * same reason the rest of the ingestion suite is: the interesting behaviour is
- * in what mail clients actually emit — multipart nesting, base64, Content-ID —
+ * in what mail clients actually emit: multipart nesting, base64, Content-ID,
  * not in a hand-built array of what we imagined they emit.
  */
 class InboundAttachmentTest extends TestCase
@@ -143,7 +143,7 @@ class InboundAttachmentTest extends TestCase
         $this->asTenant($this->acme, fn () => $attachment->purge());
 
         // A row deleted without its object leaves a file nobody can reach and
-        // nobody will remember — which is precisely what an erasure request
+        // nobody will remember, which is precisely what an erasure request
         // must not leave behind.
         Storage::disk('s3')->assertMissing($path);
         $this->assertSame(

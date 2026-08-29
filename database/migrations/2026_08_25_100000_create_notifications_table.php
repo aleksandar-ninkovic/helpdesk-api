@@ -10,8 +10,8 @@ use Illuminate\Support\Facades\Schema;
  * The framework's own version has no `tenant_id`, and without one the
  * isolation of this table would rest entirely on every query happening to go
  * through the authenticated user. That is true today. It is also the exact
- * shape of the assumption that produced the central-domain leak — two
- * individually correct behaviours composing into a hole — so the column goes
+ * shape of the assumption that produced the central-domain leak, two
+ * individually correct behaviours composing into a hole, so the column goes
  * in now, while it is one line, rather than later when rows exist.
  *
  * What is deliberately *not* here is content. The payload carries ids and the

@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Schema;
  * One shared vocabulary per tenant, applied to conversations and contacts.
  *
  * Not two vocabularies. "refund" is a conversation thing and "VIP" a customer
- * thing, but "enterprise" is plausibly both — and a hard scope is easy to add
+ * thing, but "enterprise" is plausibly both, and a hard scope is easy to add
  * later if the picker gets noisy, while being awkward to remove once tags have
  * been filed under it.
  *
@@ -26,7 +26,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('tenant_id')->constrained()->cascadeOnDelete();
 
-            // What gets displayed, already normalised — trimmed, whitespace
+            // What gets displayed, already normalised: trimmed, whitespace
             // collapsed, lowercased. Storing the normalised form rather than
             // normalising on read means the unique index below is the actual
             // guarantee instead of an approximation of one.

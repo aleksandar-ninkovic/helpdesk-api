@@ -58,7 +58,7 @@ class DeactivationTest extends TestCase
         $user->update(['deactivated_at' => now()]);
         Auth::forgetGuards();
 
-        // Not "whenever their session expires" — an admin clicking deactivate
+        // Not "whenever their session expires": an admin clicking deactivate
         // means now.
         $this->actingAs($user->fresh())
             ->getJson($this->urlFor($this->tenant, '/api/user'))

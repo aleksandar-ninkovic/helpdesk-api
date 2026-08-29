@@ -9,7 +9,7 @@ use App\Models\User;
  * Agents extend the vocabulary; admins curate it.
  *
  * That split is what makes shipping without a permission setting reasonable.
- * Creating a tag is additive and reversible — the worst case is a duplicate,
+ * Creating a tag is additive and reversible: the worst case is a duplicate,
  * and merge exists precisely for that. Renaming, merging and deleting change
  * or remove what every colleague already applied, and are not reversible by
  * the person who did them.

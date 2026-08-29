@@ -18,7 +18,7 @@ trait BelongsToTenant
      * Wires the two halves of tenant ownership onto the model: reads are
      * filtered by TenantScope, and writes are stamped with the current tenant.
      *
-     * The stamp is on `creating` rather than `saving` deliberately — anything
+     * The stamp is on `creating` rather than `saving` deliberately: anything
      * registered in a model's own booted() runs after trait boots, so hooking
      * `creating` is what lets those listeners see a tenant_id.
      */
@@ -55,7 +55,7 @@ trait BelongsToTenant
 
     /**
      * Escape hatch for operator tooling that genuinely needs cross-tenant
-     * reads. Named explicitly so it's greppable in review — an accidental
+     * reads. Named explicitly so it's greppable in review: an accidental
      * bypass should be obvious, not incidental.
      *
      * @return Builder<static>

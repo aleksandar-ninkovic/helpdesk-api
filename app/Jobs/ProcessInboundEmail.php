@@ -27,8 +27,8 @@ use Throwable;
  * the endpoint can answer a provider immediately and a parse failure leaves the
  * original intact to retry from.
  *
- * Note this job is dispatched *before* the tenant is known — routing is its
- * first real task — so unlike every other job it can't rely on QueueTenancy
+ * Note this job is dispatched *before* the tenant is known: routing is its
+ * first real task, so unlike every other job it can't rely on QueueTenancy
  * having restored a context from the payload. It sets one itself, once it has
  * something to set.
  */
@@ -73,7 +73,7 @@ class ProcessInboundEmail implements ShouldQueue
 
         if ($inbox === null) {
             // Nobody to deliver it to. Recorded rather than discarded, so a
-            // misconfigured address is diagnosable, but never retried —
+            // misconfigured address is diagnosable, but never retried:
             // retrying can't make an unknown recipient known.
             $this->inbound->markUnroutable(
                 'No inbox matches: '.(implode(', ', $email->recipients) ?: '(no recipients)')
@@ -124,7 +124,7 @@ class ProcessInboundEmail implements ShouldQueue
      * allowed to lose the rest of the mail.
      *
      * An oversized or unwritable attachment is recorded against the inbound
-     * row and skipped. Throwing instead would retry the whole email — which
+     * row and skipped. Throwing instead would retry the whole email, which
      * cannot make the file smaller, and would re-record the message text if
      * the dedupe check ever missed.
      */

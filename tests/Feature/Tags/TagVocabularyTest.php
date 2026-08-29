@@ -16,7 +16,7 @@ use Tests\TestCase;
 
 /**
  * The vocabulary has to stay usable without relying on anyone following a
- * convention, because tags feed routing, reporting and AI triage — all three
+ * convention, because tags feed routing, reporting and AI triage: all three
  * of which degrade badly on a mess.
  */
 class TagVocabularyTest extends TestCase
@@ -195,7 +195,7 @@ class TagVocabularyTest extends TestCase
             $conversation->tags()->attach($tag, ['applied_by_id' => $agent->getKey()]);
 
             // Nullable, because automation will apply tags too and a rule is
-            // not a user — but when a person does it, it is recorded.
+            // not a user, but when a person does it, it is recorded.
             $this->assertSame(
                 $agent->getKey(),
                 $conversation->fresh()->tags->first()->pivot->applied_by_id

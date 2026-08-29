@@ -34,7 +34,7 @@ class TenantProvisioningController extends Controller
     /**
      * Creates the tenant and invites its owner. The owner account itself is
      * only created when they accept, so nobody but them ever knows their
-     * password — the same rule as inviting a colleague.
+     * password: the same rule as inviting a colleague.
      */
     public function store(StoreTenantRequest $request, TenantContext $context): JsonResponse
     {
@@ -44,7 +44,7 @@ class TenantProvisioningController extends Controller
             $tenant = Tenant::create($request->safe()->only(['name', 'slug']));
 
             // BelongsToTenant stamps from the context, and on the central
-            // domain there isn't one — so the invitation is created inside
+            // domain there isn't one, so the invitation is created inside
             // the new tenant's context rather than passing tenant_id around.
             [$invitation, $token] = $context->runFor($tenant, fn () => Invitation::issue(
                 $request->string('owner_email')->value(),

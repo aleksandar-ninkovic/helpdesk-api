@@ -10,7 +10,7 @@ use Tests\Concerns\InteractsWithTenants;
 use Tests\TestCase;
 
 /**
- * The central domain resolves no tenant, which is deliberate — operator
+ * The central domain resolves no tenant, which is deliberate: operator
  * tooling and queued jobs need to read across tenants. These tests pin down
  * that *tenant* users can never reach a request in that state, because two
  * otherwise-correct early returns compose into a cross-tenant leak if they

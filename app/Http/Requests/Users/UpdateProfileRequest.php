@@ -5,7 +5,7 @@ namespace App\Http\Requests\Users;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * Someone editing their own details. Not role, not deactivation — those are
+ * Someone editing their own details. Not role, not deactivation: those are
  * administrative acts against a person, and live on UpdateUserRequest behind
  * the authority rule.
  */

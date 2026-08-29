@@ -111,7 +111,7 @@ class MessageNotificationTest extends TestCase
         $member = $this->member();
         $conversation = $this->conversation();
 
-        // The author is a Contact, who was never a recipient — so no
+        // The author is a Contact, who was never a recipient, so no
         // exclusion applies and every member still hears about it.
         $this->record($conversation, $conversation->contact);
 
