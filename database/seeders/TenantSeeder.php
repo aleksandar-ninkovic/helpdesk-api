@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\AssignmentStrategy;
 use App\Enums\ConversationStatus;
 use App\Enums\UserRole;
 use App\Models\Contact;
@@ -79,9 +80,20 @@ class TenantSeeder extends Seeder
             ],
         );
 
+        // A second agent, so round-robin has something to round-robin
+        // between. One agent makes every strategy look identical.
+        $second = User::firstOrCreate(
+            ['email' => "agent2@{$tenant->slug}.test"],
+            [
+                'name' => "{$tenant->name} Second Agent",
+                'password' => Hash::make('password'),
+                'role' => UserRole::Agent,
+            ],
+        );
+
         $support = Inbox::firstOrCreate(
             ['address' => "support@{$tenant->slug}.test"],
-            ['name' => 'Support'],
+            ['name' => 'Support', 'assignment_strategy' => AssignmentStrategy::RoundRobin],
         );
 
         $billing = Inbox::firstOrCreate(
@@ -89,7 +101,10 @@ class TenantSeeder extends Seeder
             ['name' => 'Billing'],
         );
 
+        // Support takes turns between the two agents; billing is left manual,
+        // so both halves of the setting are visible side by side.
         $agent->inboxes()->syncWithoutDetaching([$support->id]);
+        $second->inboxes()->syncWithoutDetaching([$support->id]);
 
         if (Conversation::query()->exists()) {
             return;

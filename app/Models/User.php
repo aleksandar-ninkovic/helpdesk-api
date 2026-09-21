@@ -35,6 +35,7 @@ class User extends Authenticatable
         'email',
         'phone',
         'email_notifications',
+        'accepts_assignments',
         'password',
         'role',
         'deactivated_at',
@@ -64,6 +65,7 @@ class User extends Authenticatable
             'deactivated_at' => 'datetime',
             'last_seen_at' => 'datetime',
             'email_notifications' => 'boolean',
+            'accepts_assignments' => 'boolean',
         ];
     }
 

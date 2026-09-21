@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Enums\AssignmentStrategy;
 use App\Models\Conversation;
 use App\Models\Inbox;
 use App\Models\Tenant;
@@ -44,6 +45,56 @@ class InboxManagementTest extends TestCase
             'address' => 'careers@acme.test',
             'tenant_id' => $this->tenant->id,
         ]);
+    }
+
+    public function test_an_admin_can_change_how_an_inbox_assigns_work(): void
+    {
+        $inbox = $this->asTenant($this->tenant, fn () => Inbox::factory()->create());
+
+        $this->actingAs($this->admin)
+            ->patchJson($this->urlFor($this->tenant, "/api/inboxes/{$inbox->id}"), [
+                'assignment_strategy' => 'least_busy',
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.assignment_strategy', 'least_busy');
+
+        $this->assertSame(AssignmentStrategy::LeastBusy, $inbox->fresh()->assignment_strategy);
+    }
+
+    public function test_an_inbox_starts_out_assigning_nothing(): void
+    {
+        $inbox = $this->asTenant($this->tenant, fn () => Inbox::factory()->create());
+
+        // Pinned, because the default is the whole safety argument: adding
+        // this feature must not change what any existing inbox does.
+        $this->assertSame(AssignmentStrategy::Manual, $inbox->fresh()->assignment_strategy);
+    }
+
+    public function test_an_unknown_assignment_strategy_is_refused(): void
+    {
+        $inbox = $this->asTenant($this->tenant, fn () => Inbox::factory()->create());
+
+        $this->actingAs($this->admin)
+            ->patchJson($this->urlFor($this->tenant, "/api/inboxes/{$inbox->id}"), [
+                'assignment_strategy' => 'whoever_is_nearest',
+            ])
+            ->assertStatus(422);
+    }
+
+    public function test_an_agent_cannot_change_how_an_inbox_assigns_work(): void
+    {
+        $agent = $this->asTenant($this->tenant, fn () => User::factory()->create());
+        $inbox = $this->asTenant($this->tenant, fn () => Inbox::factory()->create());
+
+        // Who gets handed work is a staffing decision, so it sits behind the
+        // same policy as membership rather than being an agent preference.
+        $this->actingAs($agent)
+            ->patchJson($this->urlFor($this->tenant, "/api/inboxes/{$inbox->id}"), [
+                'assignment_strategy' => 'round_robin',
+            ])
+            ->assertForbidden();
+
+        $this->assertSame(AssignmentStrategy::Manual, $inbox->fresh()->assignment_strategy);
     }
 
     public function test_an_agent_cannot_create_an_inbox(): void

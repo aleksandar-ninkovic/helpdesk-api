@@ -35,10 +35,12 @@ class UpdateProfileRequest extends FormRequest
             // and this one is dialled by a colleague rather than parsed by
             // anything, so a strict pattern would only reject valid input.
             'phone' => ['nullable', 'string', 'max:32'],
-            // A preference rather than a fact about the person, and only ever
-            // set by its owner: an admin deciding who gets emailed would be a
-            // different feature behind the authority rule.
+            // Both preferences rather than facts about the person, and both
+            // only ever set by their owner. An admin deciding who gets emailed
+            // or who is available for work would be a different feature with a
+            // different screen behind the authority rule.
             'email_notifications' => ['sometimes', 'boolean'],
+            'accepts_assignments' => ['sometimes', 'boolean'],
         ];
     }
 }

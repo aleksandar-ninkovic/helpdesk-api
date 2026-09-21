@@ -24,6 +24,7 @@ class InboxResource extends JsonResource
             // The raw template, tokens and all. Rendering it needs a
             // conversation, which the admin screen does not have.
             'signature' => $this->signature,
+            'assignment_strategy' => $this->assignment_strategy,
             // Only on the admin screen, which loads the relation; the
             // conversation filter has no use for it.
             'members' => $this->whenLoaded('members', fn () => $this->members->map(fn ($member) => [

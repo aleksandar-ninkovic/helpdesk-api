@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Inboxes;
 
+use App\Enums\AssignmentStrategy;
 use App\Enums\Channel;
 use App\Tenancy\TenantContext;
 use Illuminate\Foundation\Http\FormRequest;
@@ -37,6 +38,7 @@ class StoreInboxRequest extends FormRequest
             ],
             'signature' => ['sometimes', 'nullable', 'string', 'max:2000'],
             'channel' => ['sometimes', Rule::enum(Channel::class)],
+            'assignment_strategy' => ['sometimes', Rule::enum(AssignmentStrategy::class)],
             'member_ids' => ['sometimes', 'array'],
             'member_ids.*' => [
                 Rule::exists('users', 'id')->where('tenant_id', $tenantId),

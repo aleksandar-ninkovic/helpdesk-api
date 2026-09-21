@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Mail;
 
+use App\Enums\AssignmentStrategy;
 use App\Enums\ConversationStatus;
 use App\Jobs\ProcessInboundEmail;
 use App\Models\Contact;
@@ -10,6 +11,7 @@ use App\Models\InboundEmail;
 use App\Models\Inbox;
 use App\Models\Message;
 use App\Models\Tenant;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
@@ -65,6 +67,41 @@ class EmailIngestionTest extends TestCase
     private function conversations()
     {
         return $this->asTenant($this->acme, fn () => Conversation::with('messages')->get());
+    }
+
+    public function test_an_inbound_email_arrives_already_assigned_when_the_inbox_asks(): void
+    {
+        $agent = $this->asTenant($this->acme, function () {
+            $agent = User::factory()->create(['name' => 'Ada']);
+
+            $support = Inbox::where('address', 'support@acme.test')->firstOrFail();
+            $support->update(['assignment_strategy' => AssignmentStrategy::RoundRobin]);
+            $support->members()->sync([$agent->id]);
+
+            return $agent;
+        });
+
+        $this->ingest('new-thread.eml');
+
+        // The end-to-end check the unit tests cannot make: that the action is
+        // actually on the path an email takes, and runs inside the tenant it
+        // was routed to.
+        $this->assertSame($agent->id, $this->conversations()->first()->assignee_id);
+    }
+
+    public function test_an_inbound_email_stays_unassigned_on_a_manual_inbox(): void
+    {
+        $this->asTenant($this->acme, function () {
+            $agent = User::factory()->create();
+            Inbox::where('address', 'support@acme.test')->firstOrFail()
+                ->members()->sync([$agent->id]);
+        });
+
+        $this->ingest('new-thread.eml');
+
+        // Manual is the default, and staffing an inbox must not quietly turn
+        // automatic assignment on.
+        $this->assertNull($this->conversations()->first()->assignee_id);
     }
 
     public function test_a_new_email_creates_a_conversation_contact_and_message(): void

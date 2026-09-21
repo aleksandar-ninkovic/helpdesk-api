@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Inboxes;
 
+use App\Enums\AssignmentStrategy;
 use App\Enums\Channel;
 use App\Tenancy\TenantContext;
 use Illuminate\Foundation\Http\FormRequest;
@@ -38,6 +39,7 @@ class UpdateInboxRequest extends FormRequest
                     ->ignore($this->route('inbox')),
             ],
             'channel' => ['sometimes', Rule::enum(Channel::class)],
+            'assignment_strategy' => ['sometimes', Rule::enum(AssignmentStrategy::class)],
             // Nullable so an admin can clear it. Length is generous: a
             // signature holds an address block, and the tokens expand.
             'signature' => ['sometimes', 'nullable', 'string', 'max:2000'],

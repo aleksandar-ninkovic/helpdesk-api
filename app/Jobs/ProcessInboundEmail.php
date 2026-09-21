@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Actions\AutoAssignConversation;
 use App\Actions\RecordMessage;
 use App\Attachments\AttachmentStore;
 use App\Mail\Ingestion\ConversationThreader;
@@ -60,6 +61,7 @@ class ProcessInboundEmail implements ShouldQueue
         TenantContext $context,
         RecordMessage $record,
         AttachmentStore $attachments,
+        AutoAssignConversation $assign,
     ): void {
         try {
             $email = $parser->parse($this->inbound->raw);
@@ -84,7 +86,7 @@ class ProcessInboundEmail implements ShouldQueue
 
         $tenant = $inbox->tenant;
 
-        $context->runFor($tenant, function () use ($email, $inbox, $threader, $record, $attachments) {
+        $context->runFor($tenant, function () use ($email, $inbox, $threader, $record, $attachments, $assign) {
             // Redelivery is normal for mail providers, so arriving twice must
             // be a no-op rather than a second conversation. Checked inside the
             // tenant so the uniqueness that matters is per-tenant.
@@ -100,6 +102,18 @@ class ProcessInboundEmail implements ShouldQueue
             );
 
             $conversation = $threader->resolve($email, $inbox, $contact);
+
+            // Before the message is recorded, so the notification that goes
+            // out already names an assignee rather than telling the team a
+            // conversation nobody owns has arrived and then silently gaining
+            // an owner a moment later.
+            //
+            // A no-op unless the conversation has nobody and the inbox asks
+            // for it, which is why it sits on the path every inbound email
+            // takes rather than only the one that creates a conversation: a
+            // thread whose owner left is unassigned too, and wants the same
+            // answer when the customer writes again.
+            $assign($conversation);
 
             $record(
                 conversation: $conversation,

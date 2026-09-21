@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\AssignmentStrategy;
 use App\Enums\Channel;
 use App\Models\Concerns\BelongsToTenant;
 use Database\Factories\InboxFactory;
@@ -23,6 +24,7 @@ class Inbox extends Model
         'channel',
         'address',
         'signature',
+        'assignment_strategy',
     ];
 
     /**
@@ -32,6 +34,7 @@ class Inbox extends Model
     {
         return [
             'channel' => Channel::class,
+            'assignment_strategy' => AssignmentStrategy::class,
         ];
     }
 

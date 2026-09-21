@@ -28,6 +28,7 @@ class ProfileController extends Controller
             'last_name',
             'phone',
             'email_notifications',
+            'accepts_assignments',
         ]));
 
         return UserResource::make($user);
