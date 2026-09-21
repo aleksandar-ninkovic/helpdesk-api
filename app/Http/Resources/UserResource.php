@@ -30,6 +30,9 @@ class UserResource extends JsonResource
             // has no agent phone in it.
             'phone' => $this->phone,
             'role' => $this->role,
+            // Their own preference, echoed back so the profile screen shows
+            // what was stored rather than what it just sent.
+            'email_notifications' => $this->email_notifications,
             'deactivated_at' => $this->deactivated_at,
             // Coarse by design: maintained to a five-minute window, so it
             // answers "is this seat being used" without being a record of

@@ -22,7 +22,13 @@ class ProfileController extends Controller
     {
         $user = $request->user();
 
-        $user->update($request->safe()->only(['name', 'first_name', 'last_name', 'phone']));
+        $user->update($request->safe()->only([
+            'name',
+            'first_name',
+            'last_name',
+            'phone',
+            'email_notifications',
+        ]));
 
         return UserResource::make($user);
     }

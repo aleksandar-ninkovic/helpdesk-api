@@ -121,6 +121,31 @@ class ProfileTest extends TestCase
         $this->assertSame('Ninkovic', $agent->lastName());
     }
 
+    public function test_the_email_notification_preference_actually_persists(): void
+    {
+        $acme = Tenant::factory()->create(['slug' => 'acme']);
+        $agent = $this->asTenant($acme, fn () => User::factory()->create());
+
+        // Read back rather than taken off the model the factory just built:
+        // the default is database-level, and a database-level default is not
+        // on the in-memory instance until it is refreshed.
+        $agent->refresh();
+        $this->assertFalse($agent->email_notifications);
+
+        $this->actingAs($agent)
+            ->patchJson($this->urlFor($acme, '/api/profile'), [
+                'name' => $agent->name,
+                'email_notifications' => true,
+            ])
+            ->assertOk();
+
+        // The toggle shipped inert: the screen sent the key, the request rules
+        // did not list it, so safe()->only dropped it and the response still
+        // said "Saved". A preference that silently does not save is worse than
+        // a missing one, because nobody goes looking for it.
+        $this->assertTrue($agent->fresh()->email_notifications);
+    }
+
     public function test_a_colleagues_phone_is_visible_to_staff(): void
     {
         $acme = Tenant::factory()->create(['slug' => 'acme']);
