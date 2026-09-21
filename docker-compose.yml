@@ -98,6 +98,33 @@ services:
     networks:
       - helpdesk
 
+  # The first time-triggered feature in the stack. schedule:work is the
+  # containerised equivalent of the one crontab line Laravel documents: it
+  # stays up and fires the due tasks each minute, so there is no cron daemon
+  # in an image and no second place scheduling is configured.
+  #
+  # Its own container rather than a second process in the worker, because the
+  # two fail differently: a queue worker that dies mid-job has the job
+  # redelivered, where a scheduler that dies simply stops time passing, and
+  # nothing retries what it missed. Separate containers means restart policies
+  # and logs that say which one it was.
+  scheduler:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    container_name: helpdesk-scheduler
+    restart: unless-stopped
+    working_dir: /var/www/html
+    command: php artisan schedule:work
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      - mariadb
+      - redis
+      - rabbitmq
+    networks:
+      - helpdesk
+
   rabbitmq:
     image: rabbitmq:3.13-management-alpine
     container_name: helpdesk-rabbitmq

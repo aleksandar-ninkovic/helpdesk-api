@@ -33,6 +33,11 @@ return [
             'reply_line' => ':name added a message:',
             'action' => 'Open conversation',
         ],
+        'snooze_ended' => [
+            'subject_prefix' => '[Reminder] ',
+            'line' => 'This conversation was snoozed until now and is back in the queue.',
+            'action' => 'Open conversation',
+        ],
     ],
 
     // Sent to someone who does not have an account yet, so it has to stand on

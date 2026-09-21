@@ -41,6 +41,7 @@ class Conversation extends Model
             'status' => ConversationStatus::class,
             'priority' => ConversationPriority::class,
             'last_message_at' => 'datetime',
+            'snoozed_until' => 'datetime',
         ];
     }
 
@@ -146,6 +147,31 @@ class Conversation extends Model
      *
      * @param  Builder<$this>  $query
      */
+    /**
+     * Who asked for this conversation back, and is owed the reminder.
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function snoozedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'snoozed_by_id');
+    }
+
+    /**
+     * Conversations whose snooze has come due.
+     *
+     * Deliberately not scoped to a tenant. The scheduler asks this once a
+     * minute across the whole installation and then acts tenant by tenant, so
+     * narrowing here would mean one query per tenant per minute for a table
+     * that only ever has a handful of due rows.
+     */
+    public function scopeSnoozeDue(Builder $query, ?\DateTimeInterface $at = null): void
+    {
+        $query->where('status', ConversationStatus::Snoozed)
+            ->whereNotNull('snoozed_until')
+            ->where('snoozed_until', '<=', $at ?? now());
+    }
+
     public function scopeNotMerged(Builder $query): void
     {
         $query->whereNull('merged_into_id');

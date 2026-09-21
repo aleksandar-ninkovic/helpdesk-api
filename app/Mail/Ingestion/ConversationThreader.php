@@ -2,6 +2,7 @@
 
 namespace App\Mail\Ingestion;
 
+use App\Actions\WakeConversation;
 use App\Enums\ConversationStatus;
 use App\Models\Contact;
 use App\Models\Conversation;
@@ -24,6 +25,8 @@ use App\Models\Message;
  */
 class ConversationThreader
 {
+    public function __construct(private WakeConversation $wake) {}
+
     /**
      * Finds the conversation an inbound email belongs to, or starts one.
      *
@@ -41,7 +44,14 @@ class ConversationThreader
         // it, so an ancient thread can't come back to life because someone
         // replied to an old email.
         if ($parent !== null && $parent->status->reopensOnReply()) {
-            if ($parent->status !== ConversationStatus::Open) {
+            if ($parent->status === ConversationStatus::Snoozed) {
+                // The contact wrote back before the timer did. Through the
+                // same action as the scheduler so the snooze columns cannot be
+                // left set on one path and cleared on the other, and without a
+                // notification: the message itself raises one, and two for a
+                // single reply reads as a bug rather than as thoroughness.
+                ($this->wake)($parent, notify: false);
+            } elseif ($parent->status !== ConversationStatus::Open) {
                 $parent->update(['status' => ConversationStatus::Open]);
             }
 

@@ -22,6 +22,9 @@ class ConversationResource extends JsonResource
             'status' => $this->status,
             'priority' => $this->priority,
             'last_message_at' => $this->last_message_at,
+            // Null unless snoozed, which is what the thread view keys off to
+            // show when it comes back rather than just that it is away.
+            'snoozed_until' => $this->snoozed_until,
             'created_at' => $this->created_at,
             // Only present on search results, where it carries the matching
             // fragment with the matched terms marked up.

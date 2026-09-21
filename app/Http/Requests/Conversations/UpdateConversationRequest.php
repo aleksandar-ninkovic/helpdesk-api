@@ -26,7 +26,17 @@ class UpdateConversationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'status' => ['sometimes', Rule::enum(ConversationStatus::class)],
+            // Every status except Snoozed, which is not something a client
+            // may simply assert. It carries a wake time, and a conversation
+            // left Snoozed with a null snoozed_until leaves the queue and
+            // never comes back: the scheduler only ever looks at rows that
+            // are due. Snoozing goes through its own endpoint, which is the
+            // only place that sets both columns together.
+            'status' => [
+                'sometimes',
+                Rule::enum(ConversationStatus::class)
+                    ->except(ConversationStatus::Snoozed),
+            ],
             'priority' => ['sometimes', Rule::enum(ConversationPriority::class)],
             // Nullable because unassigning is a normal action, and scoped
             // explicitly: exists() builds its own query and so runs outside

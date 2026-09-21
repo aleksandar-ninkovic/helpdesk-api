@@ -125,6 +125,12 @@ Route::middleware('auth:sanctum')->group(function () {
     // discoverable without making it automatic.
     Route::get('/conversations/{conversation}/siblings', [ConversationController::class, 'siblings']);
     Route::post('/conversations/{conversation}/merge', [ConversationController::class, 'merge']);
+
+    // Their own endpoints rather than a status on PATCH, because a snooze is
+    // two columns that must move together: a status without a wake time is a
+    // conversation that leaves the queue and never returns.
+    Route::post('/conversations/{conversation}/snooze', [ConversationController::class, 'snooze']);
+    Route::delete('/conversations/{conversation}/snooze', [ConversationController::class, 'wake']);
     Route::post('/conversations/{conversation}/messages', [MessageController::class, 'store']);
     // What the composer will append, already rendered. Behind the same
     // authorization as replying, since that is the only thing it is for.

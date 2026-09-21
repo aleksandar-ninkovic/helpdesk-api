@@ -120,9 +120,10 @@ class AutoAssignConversation
      * hands more work to someone precisely because they are already buried in
      * another one.
      *
-     * Open and pending only: resolved and closed conversations are not a load
-     * on anybody, and counting them would permanently penalise whoever has
-     * been here longest.
+     * Only the statuses that count as current work: resolved and closed are
+     * not a load on anybody, and counting them would permanently penalise
+     * whoever has been here longest. A snoozed conversation is not load
+     * either, which is the whole reason it was snoozed.
      *
      * @param  Collection<int, User>  $rotation  in turn order, which is also
      *                                           the tie-break
@@ -131,7 +132,7 @@ class AutoAssignConversation
     {
         $load = Conversation::query()
             ->whereIn('assignee_id', $rotation->pluck('id'))
-            ->whereIn('status', [ConversationStatus::Open, ConversationStatus::Pending])
+            ->whereIn('status', ConversationStatus::needingAttention())
             ->notMerged()
             ->selectRaw('assignee_id, count(*) as total')
             ->groupBy('assignee_id')

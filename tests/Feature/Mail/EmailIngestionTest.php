@@ -12,6 +12,7 @@ use App\Models\Inbox;
 use App\Models\Message;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Notifications\SnoozeEndedNotification;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
@@ -264,6 +265,38 @@ class EmailIngestionTest extends TestCase
         $this->assertSame(InboundEmail::STATUS_UNROUTABLE, $inbound->status);
         $this->assertStringContainsString('nobody@unknown.test', $inbound->error);
         $this->assertCount(0, $this->conversations());
+    }
+
+    public function test_a_contacts_reply_wakes_a_snoozed_conversation_early(): void
+    {
+        $this->ingest('new-thread.eml');
+
+        $agent = $this->asTenant($this->acme, function () {
+            $agent = User::factory()->create();
+
+            Conversation::firstOrFail()->forceFill([
+                'status' => ConversationStatus::Snoozed,
+                'snoozed_until' => now()->addWeek(),
+                'snoozed_by_id' => $agent->id,
+            ])->save();
+
+            return $agent;
+        });
+
+        $this->ingest('reply-in-reply-to.eml');
+
+        $conversation = $this->conversations()->first();
+
+        // The contact answered before the timer did, so the reminder is moot.
+        // Both columns clear, not just the status: a stale wake time on an
+        // open conversation is what makes the scheduler's query wrong later.
+        $this->assertSame(ConversationStatus::Open, $conversation->status);
+        $this->assertNull($conversation->snoozed_until);
+        $this->assertNull($conversation->snoozed_by_id);
+
+        // And no reminder. The reply raises a notification of its own, and two
+        // for one event reads as a bug rather than as thoroughness.
+        Notification::assertNotSentTo($agent, SnoozeEndedNotification::class);
     }
 
     public function test_a_reply_reopens_a_resolved_conversation(): void
