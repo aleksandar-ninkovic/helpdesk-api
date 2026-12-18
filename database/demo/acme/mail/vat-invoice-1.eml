@@ -1,0 +1,23 @@
+From: Ivana Horvat <accounts@kestrel-design.hr>
+To: billing@acme.test
+Subject: Invoice INV-2026-0418 - VAT ID missing
+Message-ID: <20261203.0418.ih@kestrel-design.hr>
+MIME-Version: 1.0
+Content-Type: text/html; charset=utf-8
+
+<html><body style="font-family: Arial, sans-serif; font-size: 14px;">
+<p>Dear Planwise team,</p>
+<p>Your invoice <b>INV-2026-0418</b> for our Studio plan was issued without our
+VAT identification number, so our accountant cannot book it as a
+reverse-charge supply.</p>
+<p>Could you please reissue it with the following details?</p>
+<table style="border-collapse: collapse;">
+<tr><td style="padding: 2px 12px 2px 0;">Company</td><td><b>Kestrel Design d.o.o.</b></td></tr>
+<tr><td style="padding: 2px 12px 2px 0;">VAT ID</td><td><b>HR61428930571</b></td></tr>
+<tr><td style="padding: 2px 12px 2px 0;">Address</td><td>Savska cesta 41, 10000 Zagreb, Croatia</td></tr>
+</table>
+<p>We would also like the VAT ID to appear on all future invoices.</p>
+<p>Kind regards,<br>
+Ivana Horvat<br>
+<span style="color: #777;">Finance &amp; Administration, Kestrel Design</span></p>
+</body></html>

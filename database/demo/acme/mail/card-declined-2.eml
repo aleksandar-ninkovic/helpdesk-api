@@ -1,0 +1,12 @@
+From: Emma Johansson <emma@kvist-design.se>
+To: billing@acme.test
+Subject: Re: Payment failed but my card is fine
+Message-ID: <7BD9691398DB.f4709efd@mail.kvist-design.se>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+That was it, the bank had blocked it as a foreign transaction. I
+approved it in the app and retried the payment, and it went through.
+Thanks!
+
+Emma

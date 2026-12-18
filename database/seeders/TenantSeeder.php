@@ -3,164 +3,129 @@
 namespace Database\Seeders;
 
 use App\Enums\AssignmentStrategy;
-use App\Enums\ConversationStatus;
+use App\Enums\AuditAction;
 use App\Enums\UserRole;
-use App\Models\Contact;
-use App\Models\Conversation;
+use App\Models\AuditLog;
+use App\Models\BusinessHour;
+use App\Models\CannedResponse;
 use App\Models\Inbox;
-use App\Models\Message;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Tenancy\TenantContext;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;
 
+/**
+ * Sets up each demo workspace described in database/demo/<slug>/workspace.php:
+ * the company, its staff, inboxes, business hours and canned responses.
+ *
+ * Conversations are not made here. DemoConversationSeeder plays those through
+ * the application afterwards, because they are the part worth showing and
+ * writing them directly would bypass everything that handles them.
+ *
+ * Logins keep their role-based addresses (owner@acme.test and so on), with
+ * real names attached, so anyone trying the app can tell from the login screen
+ * which role they are about to see.
+ */
 class TenantSeeder extends Seeder
 {
-    public function run(): void
+    public function run(TenantContext $context): void
     {
-        $tenants = [
-            ['name' => 'Acme', 'slug' => 'acme'],
-            ['name' => 'Globex', 'slug' => 'globex'],
-        ];
+        // Dated a few weeks back, so the workspaces predate the conversations
+        // they hold rather than appearing to have been created after them.
+        Carbon::setTestNow(now()->subDays(40)->setTime(10, 0));
 
-        // Platform staff belong to no tenant, so this must happen outside
-        // any TenantContext or BelongsToTenant would stamp one.
-        User::firstOrCreate(
-            ['email' => 'platform@helpdesk.test'],
-            [
-                'name' => 'Platform Admin',
-                'password' => Hash::make('password'),
-                'role' => UserRole::PlatformAdmin,
-            ],
-        );
+        try {
+            // Platform staff belong to no tenant, so this must happen outside
+            // any TenantContext or BelongsToTenant would stamp one.
+            User::firstOrCreate(
+                ['email' => 'platform@helpdesk.test'],
+                [
+                    'name' => 'Platform Admin',
+                    'password' => Hash::make('password'),
+                    'role' => UserRole::PlatformAdmin,
+                ],
+            );
 
-        foreach ($tenants as $attributes) {
-            $tenant = Tenant::firstOrCreate(['slug' => $attributes['slug']], $attributes);
+            foreach (glob(database_path('demo/*/workspace.php')) as $file) {
+                $workspace = require $file;
+                $slug = basename(dirname($file));
 
-            // Seeding runs in the console, where no tenant is resolved from a
-            // request, so the context has to be set explicitly, exactly as a
-            // queued job would have to.
-            app(TenantContext::class)->runFor($tenant, function () use ($tenant) {
-                $this->seedTenant($tenant);
-            });
+                $tenant = Tenant::firstOrCreate(
+                    ['slug' => $slug],
+                    ['name' => $workspace['name'], 'timezone' => $workspace['timezone']],
+                );
+
+                // Seeding runs in the console, where no tenant is resolved from
+                // a request, so the context has to be set explicitly, exactly as
+                // a queued job would have to.
+                $context->runFor($tenant, function () use ($tenant, $workspace) {
+                    $this->seedWorkspace($tenant, $workspace);
+                });
+            }
+        } finally {
+            Carbon::setTestNow();
         }
     }
 
-    private function seedTenant(Tenant $tenant): void
+    private function seedWorkspace(Tenant $tenant, array $workspace): void
     {
-        $owner = User::firstOrCreate(
-            ['email' => "owner@{$tenant->slug}.test"],
-            [
-                'name' => "{$tenant->name} Owner",
-                'password' => Hash::make('password'),
-                'role' => UserRole::Owner,
-            ],
-        );
+        $staff = [];
 
-        // A second full-access user, so the owner/admin distinction is
-        // visible without editing data.
-        User::firstOrCreate(
-            ['email' => "admin@{$tenant->slug}.test"],
-            [
-                'name' => "{$tenant->name} Admin",
-                'password' => Hash::make('password'),
-                'role' => UserRole::Admin,
-            ],
-        );
+        foreach ($workspace['staff'] as $login => [$first, $last, $role]) {
+            $staff[$login] = User::firstOrCreate(
+                ['email' => "{$login}@{$tenant->slug}.test"],
+                [
+                    'name' => "{$first} {$last}",
+                    'first_name' => $first,
+                    'last_name' => $last,
+                    'password' => Hash::make('password'),
+                    'role' => UserRole::from($role),
+                ],
+            );
+        }
 
-        // An agent with access to support only, so the difference between
-        // admin reach and inbox membership is visible without editing data.
-        $agent = User::firstOrCreate(
-            ['email' => "agent@{$tenant->slug}.test"],
-            [
-                'name' => "{$tenant->name} Agent",
-                'password' => Hash::make('password'),
-                'role' => UserRole::Agent,
-            ],
-        );
-
-        // A second agent, so round-robin has something to round-robin
-        // between. One agent makes every strategy look identical.
-        $second = User::firstOrCreate(
-            ['email' => "agent2@{$tenant->slug}.test"],
-            [
-                'name' => "{$tenant->name} Second Agent",
-                'password' => Hash::make('password'),
-                'role' => UserRole::Agent,
-            ],
-        );
-
-        $support = Inbox::firstOrCreate(
-            ['address' => "support@{$tenant->slug}.test"],
-            ['name' => 'Support', 'assignment_strategy' => AssignmentStrategy::RoundRobin],
-        );
-
-        $billing = Inbox::firstOrCreate(
-            ['address' => "billing@{$tenant->slug}.test"],
-            ['name' => 'Billing'],
-        );
-
-        // Support takes turns between the two agents; billing is left manual,
-        // so both halves of the setting are visible side by side.
-        $agent->inboxes()->syncWithoutDetaching([$support->id]);
-        $second->inboxes()->syncWithoutDetaching([$support->id]);
-
-        if (Conversation::query()->exists()) {
+        // Nothing below is safe to repeat, and the users above are what an
+        // earlier run would have left behind.
+        if (Inbox::query()->exists()) {
             return;
         }
 
-        $this->seedThread(
-            $support,
-            'ana@example.com',
-            'Ana Petrović',
-            'Password reset email never arrives',
-            "I've asked for a reset three times and nothing turns up, spam included.",
-            $owner,
-            "Checked the logs — they're being accepted then bounced at their end.",
-            ConversationStatus::Open,
-        );
+        $owner = $staff['owner'];
 
-        $this->seedThread(
-            $billing,
-            'finance@example.org',
-            'Marko Ilić',
-            'Duplicate charge on invoice 2291',
-            'We appear to have been billed twice for the same month.',
-            $owner,
-            'Confirmed a duplicate. Refund raised, should land in a few days.',
-            ConversationStatus::Resolved,
-        );
-    }
+        $tenant->update($workspace['profile']);
+        AuditLog::record(AuditAction::TenantProfileUpdated, $tenant, [
+            'fields' => array_keys($workspace['profile']),
+        ], actor: $owner);
 
-    private function seedThread(
-        Inbox $inbox,
-        string $email,
-        string $name,
-        string $subject,
-        string $inbound,
-        User $agent,
-        string $reply,
-        ConversationStatus $status,
-    ): void {
-        $contact = Contact::firstOrCreate(['email' => $email], ['name' => $name]);
+        foreach ($workspace['hours'] as $day => [$opens, $closes]) {
+            BusinessHour::create(['day_of_week' => $day, 'opens_at' => $opens, 'closes_at' => $closes]);
+        }
+        AuditLog::record(AuditAction::BusinessHoursUpdated, $tenant, actor: $owner);
 
-        $conversation = Conversation::create([
-            'inbox_id' => $inbox->id,
-            'contact_id' => $contact->id,
-            'subject' => $subject,
-            'status' => $status,
-        ]);
+        foreach ($workspace['inboxes'] as $local => $inbox) {
+            $created = Inbox::create([
+                'name' => $inbox['name'],
+                'address' => "{$local}@{$tenant->slug}.test",
+                'assignment_strategy' => AssignmentStrategy::from($inbox['assignment']),
+                'signature' => $inbox['signature'] ?? null,
+            ]);
 
-        $this->addMessage($conversation, $contact, $inbound);
-        $this->addMessage($conversation, $agent, $reply);
-    }
+            $created->members()->sync(collect($inbox['members'])->map(fn ($login) => $staff[$login]->id));
 
-    private function addMessage(Conversation $conversation, Contact|User $author, string $body): void
-    {
-        $message = Message::make(['body_text' => $body]);
-        $message->conversation()->associate($conversation);
-        $message->author()->associate($author);
-        $message->save();
+            AuditLog::record(AuditAction::InboxCreated, $created, [
+                'members' => $created->members()->pluck('users.id')->all(),
+            ], actor: $owner);
+        }
+
+        foreach ($workspace['canned_responses'] as $response) {
+            CannedResponse::create([
+                'user_id' => isset($response['owner']) ? $staff[$response['owner']]->id : null,
+                'name' => $response['name'],
+                'shortcode' => $response['shortcode'],
+                'body' => trim($response['body']),
+            ]);
+        }
     }
 }

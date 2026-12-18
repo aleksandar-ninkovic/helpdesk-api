@@ -1,0 +1,19 @@
+From: Hannah Becker <hannah.becker@nordlicht-agentur.de>
+To: Planwise Support <support@acme.test>
+Subject: Re: CSV export stops at 1,000 rows
+Message-ID: <FAE41648D7B8.614b1e84@mail.nordlicht-agentur.de>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Hi,
+
+Chrome on a Mac, and it happens in the list view and in the board view.
+I just tried again with all filters cleared: same result, 1,000 rows and
+then nothing.
+
+Hannah
+
+On {{replied_to_date}}, Support <support@acme.test> wrote:
+> Thanks for the clear description. There is no limit on exports that you
+> should be hitting at 1,400 tasks, so this looks like a bug on our side.
+> Could you tell me which browser you use and which view you export from?

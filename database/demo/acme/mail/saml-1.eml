@@ -1,0 +1,17 @@
+From: Carlos Mendes <carlos.mendes@vertice-group.pt>
+To: Planwise Sales <sales@acme.test>
+Subject: SAML SSO with Okta
+Message-ID: <85ADC51D748C.50b11952@mail.vertice-group.pt>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Hi,
+
+Before we can take a trial any further, our IT security team needs to
+know whether Planwise supports SAML single sign-on with Okta, and
+whether you support SCIM provisioning so leavers are removed
+automatically.
+
+Thanks,
+Carlos Mendes
+IT Manager, Vértice Group

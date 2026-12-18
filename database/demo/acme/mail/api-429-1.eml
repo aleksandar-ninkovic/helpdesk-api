@@ -1,0 +1,19 @@
+From: Ravi Shah <ravi@pixelforge.dev>
+To: Planwise Support <support@acme.test>
+Subject: API returning 429 since yesterday
+Message-ID: <EA65E78EBBA6.646ad378@mail.pixelforge.dev>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Hi,
+
+Our nightly sync between Planwise and our time-tracking tool has been
+failing since yesterday evening. Every call after the first ~60 returns
+HTTP 429 Too Many Requests. We haven't changed anything in the
+integration for months, and it used to make around 500 calls per run
+without trouble.
+
+Did the rate limits change? There's nothing in the changelog.
+
+Ravi Shah
+Lead Developer, Pixelforge

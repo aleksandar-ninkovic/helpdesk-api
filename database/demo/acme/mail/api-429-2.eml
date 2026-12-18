@@ -1,0 +1,19 @@
+From: Ravi Shah <ravi@pixelforge.dev>
+To: Planwise Support <support@acme.test>
+Subject: Re: API returning 429 since yesterday
+Message-ID: <CE079A4F50E4.fb28dd64@mail.pixelforge.dev>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Makes sense, we do share one token across everything. Tonight's run went
+through fine on the old limits, so thanks for rolling it back. We'll
+split the token before your next change and start reading the Retry-
+After header properly.
+
+Ravi
+
+On {{replied_to_date}}, Support <support@acme.test> wrote:
+> You're right, and I'm sorry it wasn't announced. A rate limit change
+> went out on Tuesday that counts requests per token per minute instead of
+> per hour, and integrations that burst all their calls at once are
+> hitting it.

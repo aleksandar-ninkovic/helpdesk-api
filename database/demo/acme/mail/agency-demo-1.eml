@@ -1,0 +1,31 @@
+From: Daniel Okoye <daniel.okoye@meridian-creative.com>
+To: Planwise Sales <sales@acme.test>
+Subject: Demo for a 40-person agency
+Message-ID: <49E933BDA597.243f3af7@mail.meridian-creative.com>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="alt_3f7ca0a0a1"
+
+--alt_3f7ca0a0a1
+Content-Type: text/plain; charset=utf-8
+
+Hi,
+
+We're a 40-person creative agency currently on a mix of Asana and
+spreadsheets, and we're looking at consolidating. Could we book a demo
+for me and our two heads of department, ideally sometime next week?
+We're most interested in resource planning across projects.
+
+Best,
+Daniel Okoye
+Operations Director, Meridian Creative
+
+--alt_3f7ca0a0a1
+Content-Type: text/html; charset=utf-8
+
+<html><body style="font-family: Calibri, sans-serif; font-size: 11pt;">
+<p>Hi,</p>
+<p>We're a 40-person creative agency currently on a mix of Asana and spreadsheets, and we're looking at consolidating. Could we book a demo for me and our two heads of department, ideally sometime next week? We're most interested in <b>resource planning across projects</b>.</p>
+<p>Best,<br>Daniel Okoye<br><span style="color:#888">Operations Director, Meridian Creative</span></p>
+</body></html>
+
+--alt_3f7ca0a0a1--

@@ -1,0 +1,19 @@
+From: Hannah Becker <hannah.becker@nordlicht-agentur.de>
+To: Planwise Support <support@acme.test>
+Subject: CSV export stops at 1,000 rows
+Message-ID: <4E7057A2341F.baf60576@mail.nordlicht-agentur.de>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Hello,
+
+when I export the task list of our "Website Relaunch 2027" project to
+CSV, the file always ends after exactly 1,000 rows. The project has a
+bit over 1,400 tasks. Filtering the view first and exporting in chunks
+works, but that is not really a solution for our monthly reporting.
+
+Is there a limit somewhere that I can change?
+
+Best regards
+Hannah Becker
+Nordlicht Agentur

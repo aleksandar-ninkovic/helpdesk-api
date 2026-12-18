@@ -1,0 +1,31 @@
+From: Linda Walsh <troop214.quartermaster@example.com>
+To: Globex Outfitters <support@globex.test>
+Subject: Quote for 12 sleeping bags for a scout troop
+Message-ID: <c54e2c63-5dd3-f1b2-8c47-1644faadcabe@example.com>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="alt_7bae6829c9"
+
+--alt_7bae6829c9
+Content-Type: text/plain; charset=utf-8
+
+Hello,
+
+I'm the quartermaster for Scout Troop 214 in Evanston. We're replacing
+our loaner gear and would like 12 youth sleeping bags (Alpine Junior 30
+if possible). Do you offer any group or non-profit pricing, and could we
+get an invoice the troop can pay by check?
+
+Thank you,
+Linda Walsh
+
+--alt_7bae6829c9
+Content-Type: text/html; charset=utf-8
+
+<html><body style="font-family: Georgia, serif; font-size: 15px;">
+<p>Hello,</p>
+<p>I'm the quartermaster for <b>Scout Troop 214</b> in Evanston. We're replacing our loaner gear and would like <b>12 youth sleeping bags</b> (Alpine Junior 30 if possible).</p>
+<p>Do you offer any group or non-profit pricing, and could we get an invoice the troop can pay by check?</p>
+<p>Thank you,<br>Linda Walsh<br><i>Quartermaster, Troop 214</i></p>
+</body></html>
+
+--alt_7bae6829c9--
