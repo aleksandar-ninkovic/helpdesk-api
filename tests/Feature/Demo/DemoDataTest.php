@@ -8,6 +8,7 @@ use App\Models\InboundEmail;
 use App\Models\Message;
 use Carbon\CarbonImmutable;
 use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\Demo\MailClient;
 use Database\Seeders\DemoConversationSeeder;
 use Database\Seeders\TenantSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -91,28 +92,73 @@ class DemoDataTest extends TestCase
 
     public function test_every_demo_email_exists_and_has_a_unique_message_id(): void
     {
-        $ids = [];
+        $files = glob(database_path('demo/incoming/*.eml'));
 
         foreach (glob(database_path('demo/*/conversations.php')) as $script) {
-            $folder = dirname($script).'/mail/';
-            $source = file_get_contents($script);
-
-            preg_match_all("/->mail\('([^']+)'\)/", $source, $matches);
+            preg_match_all("/->mail\\('([^']+)'\\)/", file_get_contents($script), $matches);
 
             foreach ($matches[1] as $file) {
-                $this->assertFileExists($folder.$file);
-
-                $this->assertMatchesRegularExpression('/^Message-ID:\s*<([^>]+)>/mi', file_get_contents($folder.$file));
-                preg_match('/^Message-ID:\s*<([^>]+)>/mi', file_get_contents($folder.$file), $id);
-
-                // A repeated Message-ID is taken for a redelivery and dropped,
-                // which would quietly lose a customer's email from the demo.
-                $this->assertNotContains($id[1], $ids, "{$file} reuses a Message-ID.");
-                $ids[] = $id[1];
+                $this->assertFileExists(dirname($script).'/mail/'.$file);
+                $files[] = dirname($script).'/mail/'.$file;
             }
         }
 
-        $this->assertNotEmpty($ids);
+        $ids = array_map(fn ($file) => MailClient::messageId(file_get_contents($file)), $files);
+
+        $this->assertNotContains(null, $ids, 'Every demo email needs a Message-ID.');
+
+        // A repeated Message-ID is taken for a redelivery and dropped, which
+        // would quietly lose a customer's email from the demo.
+        $this->assertSame(array_unique($ids), $ids, 'Two demo emails share a Message-ID.');
+
+        // A held-back reply names a message the seed creates; one that names
+        // nothing would fail only when a reviewer reached it.
+        foreach (glob(database_path('demo/incoming/*.eml')) as $file) {
+            $answers = MailClient::header(file_get_contents($file), 'X-Demo-Replies-To');
+
+            if ($answers !== null) {
+                $this->assertContains(trim($answers, '<> '), $ids, basename($file).' answers an email the demo does not contain.');
+            }
+        }
+    }
+
+    public function test_held_back_emails_arrive_one_at_a_time_and_thread_onto_the_demo(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $vat = $this->conversationOf('20261203.0418.ih@kestrel-design.hr');
+        $boots = $this->conversationOf('a83d2e44-1b9f-4f0c-8d5e-6c1e0b7f9a22@example.com');
+        $this->assertSame(ConversationStatus::Pending, $vat->status);
+        $this->assertSame(ConversationStatus::Snoozed, $boots->status);
+
+        $before = Conversation::acrossAllTenants()->count();
+        $held = count(glob(database_path('demo/incoming/*.eml')));
+        $replies = collect(glob(database_path('demo/incoming/*.eml')))
+            ->filter(fn ($file) => MailClient::header(file_get_contents($file), 'X-Demo-Replies-To') !== null)
+            ->count();
+
+        $this->artisan('demo:deliver')->expectsOutputToContain('Two-factor codes')->assertSuccessful();
+        $this->assertSame($before + 1, Conversation::acrossAllTenants()->count());
+
+        for ($i = 1; $i < $held; $i++) {
+            $this->artisan('demo:deliver')->assertSuccessful();
+        }
+
+        $this->artisan('demo:deliver')->expectsOutputToContain('have been delivered')->assertSuccessful();
+
+        $this->assertSame(0, InboundEmail::query()->where('status', '!=', InboundEmail::STATUS_PROCESSED)->count());
+
+        // Replies thread onto the conversation they answer and bring it back,
+        // a pending one by reopening and a snoozed one by waking, except the
+        // answer to a closed conversation, which starts a new one.
+        $this->assertSame(ConversationStatus::Open, $vat->fresh()->status);
+        $this->assertSame(ConversationStatus::Open, $boots->fresh()->status);
+        $this->assertSame($before + ($held - $replies) + 1, Conversation::acrossAllTenants()->count());
+    }
+
+    private function conversationOf(string $messageId): Conversation
+    {
+        return Message::acrossAllTenants()->where('source_message_id', $messageId)->firstOrFail()->conversation;
     }
 
     private function threadCount(): int

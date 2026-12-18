@@ -8,7 +8,6 @@ use App\Actions\SnoozeConversation;
 use App\Enums\ConversationPriority;
 use App\Enums\ConversationStatus;
 use App\Enums\MessageVisibility;
-use App\Mail\Ingestion\ReplyAddress;
 use App\Messages\CannedResponseRenderer;
 use App\Models\CannedResponse;
 use App\Models\Contact;
@@ -22,6 +21,7 @@ use App\Models\User;
 use App\Search\Contracts\MessageIndexer;
 use App\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
+use Database\Seeders\Demo\MailClient;
 use Database\Seeders\Demo\Thread;
 use DateTimeZone;
 use Illuminate\Database\Seeder;
@@ -209,58 +209,25 @@ class DemoConversationSeeder extends Seeder
     }
 
     /**
-     * Feeds one of the tenant's .eml files through mail:ingest.
-     *
-     * The file is a customer's message as they wrote it. What a mail client
-     * would add on sending is added here instead, because it depends on when
-     * the step runs and on what the conversation already holds:
-     *
-     *  - Date, set to the step's moment.
-     *  - On a follow-up, In-Reply-To and References naming the messages
-     *    already in the thread, and, when it answers an agent, the tagged
-     *    reply address that agent's email carried. Both are what threading
-     *    keys on, and an agent's Message-ID only exists once it was sent.
+     * Feeds one of the tenant's .eml files through mail:ingest, dressed by
+     * MailClient as the customer's mail client would have sent it.
      */
     private function ingest(TenantContext $context, Tenant $tenant, Thread $thread, string $file): void
     {
         $raw = file_get_contents(database_path("demo/{$tenant->slug}/mail/{$file}"))
             ?: throw new RuntimeException("Missing demo mail: {$tenant->slug}/mail/{$file}");
 
-        $messageId = preg_match('/^Message-ID:\s*<([^>]+)>/mi', $raw, $m) === 1
-            ? $m[1]
-            : throw new RuntimeException("{$file} has no Message-ID, which the demo uses to find what it created.");
-
-        $headers = ['Date' => CarbonImmutable::now()->toRfc2822String()];
-        $replacements = [];
+        $messageId = MailClient::messageId($raw)
+            ?? throw new RuntimeException("{$file} has no Message-ID, which the demo uses to find what it created.");
 
         // A follow-up answers its own thread; a thread that repliesTo()
         // another opens by answering that one.
         $parentId = $this->conversations[spl_object_id($thread)]
             ?? ($thread->repliesToKey() !== null ? $this->conversationFor($tenant, $thread->repliesToKey()) : null);
 
-        if ($parentId !== null) {
-            $context->runFor($tenant, function () use ($parentId, &$headers, &$replacements) {
-                $conversation = Conversation::findOrFail($parentId);
-
-                $chain = $conversation->messages()->whereNotNull('source_message_id')->oldest('id')->get();
-                $last = $chain->last() ?? throw new RuntimeException('A follow-up needs something to follow.');
-
-                $headers['In-Reply-To'] = "<{$last->source_message_id}>";
-                $headers['References'] = $chain->map(fn ($m) => "<{$m->source_message_id}>")->implode(' ');
-
-                if ($last->author instanceof User) {
-                    $headers['To'] = ReplyAddress::for($conversation->inbox, $conversation);
-                }
-
-                // As the customer's mail client would print it, in local
-                // time; the tenant's timezone stands in for the customer's.
-                $replacements['{{replied_to_date}}'] = $last->created_at
-                    ->setTimezone($conversation->tenant->timezone)
-                    ->format('D, j M Y \a\t H:i');
-            });
-        }
-
-        $raw = strtr($this->withHeaders($raw, $headers), $replacements);
+        $raw = $parentId === null
+            ? MailClient::send($raw)
+            : $context->runFor($tenant, fn () => MailClient::send($raw, Conversation::findOrFail($parentId)));
 
         $path = tempnam(sys_get_temp_dir(), 'demo-mail-');
         file_put_contents($path, $raw);
@@ -280,22 +247,6 @@ class DemoConversationSeeder extends Seeder
         $message = Message::acrossAllTenants()->where('source_message_id', $messageId)->firstOrFail();
 
         $this->conversations[spl_object_id($thread)] ??= $message->conversation_id;
-    }
-
-    /**
-     * Replaces or adds headers at the top of the header block.
-     */
-    private function withHeaders(string $raw, array $headers): string
-    {
-        [$head, $body] = preg_split('/\r?\n\r?\n/', $raw, 2) + [1 => ''];
-
-        foreach (array_keys($headers) as $name) {
-            $head = preg_replace('/^'.preg_quote($name, '/').':.*(\r?\n[ \t].*)*\r?\n?/mi', '', $head);
-        }
-
-        $added = collect($headers)->map(fn ($value, $name) => "{$name}: {$value}")->implode("\n");
-
-        return $added."\n".rtrim($head)."\n\n".$body;
     }
 
     /**

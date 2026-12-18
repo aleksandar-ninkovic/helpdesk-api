@@ -1,0 +1,21 @@
+From: Ivana Horvat <accounts@kestrel-design.hr>
+To: billing@acme.test
+Subject: Re: Invoice INV-2026-0418 - VAT ID missing
+Message-ID: <D8C6609E448B.27bb645e@mail.kestrel-design.hr>
+X-Demo-Replies-To: <20261203.0418.ih@kestrel-design.hr>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Dear Sara,
+
+The reissued invoice is correct, thank you. One more small thing: could
+the invoices also show our purchase order number from next month? It is
+PO-KD-2027-014.
+
+Kind regards,
+Ivana Horvat
+
+On {{replied_to_date}}, Billing <billing@acme.test> wrote:
+> Thank you, and apologies for the extra work this caused your accountant.
+> I've added Kestrel Design's VAT ID to your billing profile and reissued
+> INV-2026-0418 as INV-2026-0418-R1, marked as a reverse-charge supply.
