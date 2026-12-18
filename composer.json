@@ -4,7 +4,7 @@
     "type": "project",
     "description": "Multi-tenant help desk API.",
     "keywords": ["laravel", "framework"],
-    "license": "MIT",
+    "license": "proprietary",
     "require": {
         "php": "^8.2",
         "laravel/framework": "^12.0",
