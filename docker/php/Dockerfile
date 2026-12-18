@@ -29,6 +29,13 @@ WORKDIR /var/www/html
 
 COPY docker/php/php.ini /usr/local/etc/php/conf.d/app.ini
 
-RUN groupadd -g 1000 www && useradd -u 1000 -g www -m www
+# The code is bind-mounted from the host, so the user inside has to own files
+# the way the person running it does, or composer cannot write vendor/ and
+# Laravel cannot write storage/. 1000 is the usual first user on Linux;
+# setup.sh passes the real ids for anyone else.
+ARG HOST_UID=1000
+ARG HOST_GID=1000
+
+RUN groupadd -o -g ${HOST_GID} www && useradd -o -u ${HOST_UID} -g www -m www
 
 USER www

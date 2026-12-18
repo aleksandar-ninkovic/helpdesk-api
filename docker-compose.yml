@@ -4,9 +4,12 @@ name: helpdesk
 
 services:
   app:
-    build:
+    build: &php-build
       context: .
       dockerfile: docker/php/Dockerfile
+      args:
+        HOST_UID: ${HOST_UID:-1000}
+        HOST_GID: ${HOST_GID:-1000}
     container_name: helpdesk-app
     restart: unless-stopped
     working_dir: /var/www/html
@@ -25,8 +28,12 @@ services:
     image: nginx:1.27-alpine
     container_name: helpdesk-nginx
     restart: unless-stopped
+    # 8443 is the one port that cannot move: the SPA and the session cookie
+    # configuration both expect the API there. Every other published port is
+    # a convenience for looking inside, and can be moved with the FORWARD_*
+    # variables in .env if something on the machine already holds it.
     ports:
-      - "8080:80"
+      - "${FORWARD_HTTP_PORT:-8080}:80"
       - "8443:443"
     volumes:
       - .:/var/www/html
@@ -47,7 +54,7 @@ services:
       MARIADB_PASSWORD: ${DB_PASSWORD:-secret}
       MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root_secret}
     ports:
-      - "3306:3306"
+      - "${FORWARD_DB_PORT:-3306}:3306"
     volumes:
       - mariadb-data:/var/lib/mysql
       - ./docker/mariadb/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
@@ -59,7 +66,7 @@ services:
     container_name: helpdesk-redis
     restart: unless-stopped
     ports:
-      - "6379:6379"
+      - "${FORWARD_REDIS_PORT:-6379}:6379"
     volumes:
       - redis-data:/data
     networks:
@@ -74,15 +81,13 @@ services:
       # actual message — headers included — can be read. Threading headers are
       # the part most likely to be subtly wrong, and a log file is a poor place
       # to check them.
-      - "1025:1025"
-      - "8025:8025"
+      - "${FORWARD_MAILPIT_SMTP_PORT:-1025}:1025"
+      - "${FORWARD_MAILPIT_PORT:-8025}:8025"
     networks:
       - helpdesk
 
   worker:
-    build:
-      context: .
-      dockerfile: docker/php/Dockerfile
+    build: *php-build
     container_name: helpdesk-worker
     restart: unless-stopped
     working_dir: /var/www/html
@@ -109,9 +114,7 @@ services:
   # nothing retries what it missed. Separate containers means restart policies
   # and logs that say which one it was.
   scheduler:
-    build:
-      context: .
-      dockerfile: docker/php/Dockerfile
+    build: *php-build
     container_name: helpdesk-scheduler
     restart: unless-stopped
     working_dir: /var/www/html
@@ -133,8 +136,8 @@ services:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-helpdesk}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-secret}
     ports:
-      - "5672:5672"
-      - "15672:15672"
+      - "${FORWARD_RABBITMQ_PORT:-5672}:5672"
+      - "${FORWARD_RABBITMQ_UI_PORT:-15672}:15672"
     volumes:
       - rabbitmq-data:/var/lib/rabbitmq
     networks:
@@ -151,8 +154,8 @@ services:
     ports:
       # 9000 is the S3 API the app talks to; 9001 is the console, useful for
       # seeing what actually landed in the bucket.
-      - "9002:9000"
-      - "9001:9001"
+      - "${FORWARD_MINIO_PORT:-9002}:9000"
+      - "${FORWARD_MINIO_CONSOLE_PORT:-9001}:9001"
     volumes:
       - minio-data:/data
     networks:
@@ -212,7 +215,7 @@ services:
         soft: 65536
         hard: 65536
     ports:
-      - "9200:9200"
+      - "${FORWARD_OPENSEARCH_PORT:-9200}:9200"
     volumes:
       - opensearch-data:/usr/share/opensearch/data
     networks:
