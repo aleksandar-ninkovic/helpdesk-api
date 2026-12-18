@@ -449,7 +449,9 @@ here it is plainly:
   Every change was reviewed before it was committed, and I read through the
   whole codebase regularly, so I know it as well as code I typed myself.
 - **The frontend was generated,** and checked by me as a user. It exists to
-  exercise the API, and a proper design will replace it.
+  exercise the API. I reviewed it far less closely than the API, so I do not
+  know it the same way. Once the remaining two phase 1 features are done I
+  plan to rewrite parts of it by hand and give it a proper design.
 - **The tests, the fixtures and the demo emails were generated,** to rules I
   set: assert on what was produced, not on what was asked for; watch every
   security and isolation test fail before trusting it; and write unit tests
